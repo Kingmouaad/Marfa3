@@ -72,6 +72,7 @@ enum ShelfState {
   want    = "want"
   reading = "reading"
   half    = "half"
+  read    = "read"
 }
 
 enum Category {
@@ -100,6 +101,8 @@ model Book {
   writer      String
   description String
   category    Category
+  language    String            @default("English")
+  year        Int?
   publisherId String
   publisher   User              @relation(fields: [publisherId], references: [id], onDelete: Cascade)
   createdAt   TimestamptzString @default(now())
@@ -143,6 +146,7 @@ model ShelfEntry {
   bookId  String
   book    Book              @relation(fields: [bookId], references: [id], onDelete: Cascade)
   state   ShelfState
+  finishedAt TimestamptzString?
   addedAt TimestamptzString @default(now())
 
   @@id([userId, bookId])
@@ -156,7 +160,10 @@ model Review {
   user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   bookId    String
   book      Book              @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  // Empty when someone only rated the book. Stars are empty on reviews from before ratings.
   body      String
+  stars     Int?
+  spoiler   Boolean           @default(false)
   createdAt TimestamptzString @default(now())
   likes     ReviewLike[]
 

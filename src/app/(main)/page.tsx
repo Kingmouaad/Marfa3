@@ -1,50 +1,109 @@
+import Form from "next/form";
 import Link from "next/link";
-import { BookGrid } from "@/components/book-grid";
-import { ReviewList } from "@/components/review-list";
-import { SearchForm } from "@/components/search-form";
+import { BookGrid, BookRow, CategoryCards, Quay } from "@/components/books";
+import { ReviewRow } from "@/components/review-list";
 import { getUser } from "@/lib/auth/guards";
-import { CATEGORIES } from "@/lib/book-schema";
-import { getReviews, popularBooks } from "@/lib/books";
+import { categoryCounts, findBooks, getReviews, getShelf } from "@/lib/books";
 
 export default async function HomePage() {
   const user = await getUser();
-  const [books, reviews] = await Promise.all([
-    popularBooks(6),
-    getReviews(user?.id, {}, 4),
+  const viewerId = user?.id;
+  const [trending, popular, newest, reviews, counts, shelf, picks, byCategory] = await Promise.all([
+    findBooks({ viewerId, sort: "popular", shelvedInDays: 7, limit: 12 }),
+    findBooks({ viewerId, sort: "rating", minStars: 1, limit: 12 }),
+    findBooks({ viewerId, limit: 18 }),
+    getReviews(viewerId, {}, 8),
+    categoryCounts(),
+    user ? getShelf(user.id) : [],
+    findBooks({ viewerId, shelf: "new", sort: "popular", limit: 5 }),
+    // ponytail: picks category covers from the 200 most shelved; query per category if some go missing
+    findBooks({ sort: "popular", limit: 200 }),
   ]);
 
   return (
     <>
       <section className="hero">
-        <h1>Find your next book, read it here, say what you thought.</h1>
-        <SearchForm />
+        <p className="eyebrow">A harbor for readers</p>
+        <h1>
+          Keep track of what you read. <br />
+          <em>Discover</em> what to read next.
+        </h1>
+        <p className="lede">
+          Shelve books, read them right here, and follow the reviews of people whose
+          taste you trust.
+        </p>
+        <Form action="/search" className="search big" role="search">
+          <input
+            name="q"
+            type="search"
+            placeholder="Search by book or author"
+            aria-label="Search by book or author"
+          />
+        </Form>
       </section>
+      {newest.length ? <Quay books={newest.slice(0, 9)} /> : null}
 
-      <section>
-        <h2>On the most shelves</h2>
-        <BookGrid books={books} empty="No book has been shelved yet." />
-      </section>
+      {user ? null : (
+        <aside className="invite">
+          <p>
+            <strong>Build your shelves.</strong> Sign up to track your reading, rate books
+            and download them.
+          </p>
+          <Link className="button" href="/auth/register">Create account</Link>
+        </aside>
+      )}
+
+      {trending.length ? (
+        <section>
+          <div className="section-head">
+            <h2>Trending this week</h2>
+            <Link href="/trending">See the ranking →</Link>
+          </div>
+          <BookRow books={trending} label="Trending this week" />
+        </section>
+      ) : null}
+
+      {reviews.length ? (
+        <section>
+          <div className="section-head">
+            <h2>New reviews</h2>
+            <Link href="/feed">Open the feed →</Link>
+          </div>
+          <ReviewRow reviews={reviews} />
+        </section>
+      ) : null}
 
       <section>
         <h2>Browse by category</h2>
-        <ul className="categories">
-          {Object.entries(CATEGORIES).map(([value, label]) => (
-            <li key={value}>
-              <Link className={value} href={`/search?category=${value}`}>
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <CategoryCards counts={counts} books={byCategory} />
       </section>
 
-      <section>
-        <div className="section-head">
-          <h2>What readers are saying</h2>
-          <Link href="/feed">See the feed</Link>
-        </div>
-        <ReviewList reviews={reviews} empty="No reviews yet." />
-      </section>
+      {popular.length ? (
+        <section>
+          <h2>Highest rated</h2>
+          <BookRow books={popular} label="Highest rated" />
+        </section>
+      ) : newest.length ? (
+        <section>
+          <div className="section-head">
+            <h2>Just arrived</h2>
+            <Link href="/search">Browse all →</Link>
+          </div>
+          <BookRow books={newest} label="Just arrived" />
+        </section>
+      ) : null}
+
+      {picks.length ? (
+        <section className="panel">
+          <div>
+            <h2>Recommended for you</h2>
+            <p className="muted">
+              Because you shelved <cite dir="auto">{shelf[0]?.name}</cite>
+            </p>
+          </div>
+          <BookGrid books={picks} />
+        </section>
+      ) : null}
     </>
   );
 }

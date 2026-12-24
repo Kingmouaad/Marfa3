@@ -31,7 +31,7 @@ export default function SignUpPage() {
 
     const result = await signUp.email({
       ...parsed.data,
-      isAuthor: formData.has("isAuthor"),
+      isAuthor: formData.get("role") === "author",
     });
     setPending(false);
 
@@ -44,10 +44,10 @@ export default function SignUpPage() {
     router.refresh();
   }
 
+  // post: if sent before the page is ready, the password must not land in the address.
   return (
-    <form className="card stack" onSubmit={handleSubmit}>
-        <h1>Create account</h1>
-        <p className="muted">Your shelves, reviews and books in one place.</p>
+    <form method="post" className="card" onSubmit={handleSubmit}>
+        <h1>Create your account</h1>
 
         <label>
           Name
@@ -68,19 +68,33 @@ export default function SignUpPage() {
           />
         </label>
 
-        <label className="check">
-          <input name="isAuthor" type="checkbox" />
-          I am an author and want to publish books
-        </label>
+        <fieldset className="roles">
+          <legend>I am joining as</legend>
+          <label>
+            <input name="role" type="radio" value="reader" required />
+            <span>
+              A reader
+              <span className="muted small">Shelve, read and review books</span>
+            </span>
+          </label>
+          <label>
+            <input name="role" type="radio" value="author" />
+            <span>
+              An author
+              <span className="muted small">All of that, and publish your own</span>
+            </span>
+          </label>
+          <p className="muted small">You cannot change this later.</p>
+        </fieldset>
 
         {error ? <p className="error" role="alert">{error}</p> : null}
 
         <button type="submit" disabled={pending}>
-          {pending ? "Creating…" : "Sign up"}
+          {pending ? "Creating…" : "Create account"}
         </button>
 
         <p className="muted">
-          Already have an account? <Link href="/auth/login">Sign in</Link>
+          Already a member? <Link href="/auth/login">Log in</Link>
         </p>
       </form>
   );

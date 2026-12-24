@@ -8,6 +8,7 @@
  * sign-in, session lookup, sign-out) and directly through every adapter
  * method and where-operator Better Auth can emit. Leaves no rows behind.
  */
+import "dotenv/config";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";

@@ -5,3 +5,5 @@ dist/
 /.prisma-composer
 .next/
 *.tsbuildinfo
+next-env.d.ts
+/public/pdfjs

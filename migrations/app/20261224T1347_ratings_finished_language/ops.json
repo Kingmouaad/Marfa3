@@ -1,0 +1,296 @@
+[
+  {
+    "id": "dropCheckConstraint.shelf_entry.shelf_entry_state_check_a1dfe3a5",
+    "label": "Drop check constraint \"shelf_entry_state_check_a1dfe3a5\" on \"shelf_entry\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "shelf_entry_state_check_a1dfe3a5",
+        "table": "shelf_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"shelf_entry_state_check_a1dfe3a5\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "shelf_entry_state_check_a1dfe3a5",
+          "public",
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"shelf_entry_state_check_a1dfe3a5\"",
+        "sql": "ALTER TABLE \"public\".\"shelf_entry\" DROP CONSTRAINT \"shelf_entry_state_check_a1dfe3a5\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"shelf_entry_state_check_a1dfe3a5\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "shelf_entry_state_check_a1dfe3a5",
+          "public",
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.book.language",
+    "label": "Add column \"language\" to \"book\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "language",
+        "table": "book"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"language\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "book",
+          "language"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"language\"",
+        "sql": "ALTER TABLE \"public\".\"book\" ADD COLUMN \"language\" text DEFAULT 'English' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"language\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "book",
+          "language"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.book.year",
+    "label": "Add column \"year\" to \"book\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "year",
+        "table": "book"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"year\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "book",
+          "year"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"year\"",
+        "sql": "ALTER TABLE \"public\".\"book\" ADD COLUMN \"year\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"year\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "book",
+          "year"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.review.spoiler",
+    "label": "Add column \"spoiler\" to \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "spoiler",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"spoiler\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "review",
+          "spoiler"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"spoiler\"",
+        "sql": "ALTER TABLE \"public\".\"review\" ADD COLUMN \"spoiler\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"spoiler\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "review",
+          "spoiler"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.review.stars",
+    "label": "Add column \"stars\" to \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "stars",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"stars\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "review",
+          "stars"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"stars\"",
+        "sql": "ALTER TABLE \"public\".\"review\" ADD COLUMN \"stars\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"stars\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "review",
+          "stars"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.shelf_entry.finishedAt",
+    "label": "Add column \"finishedAt\" to \"shelf_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "finishedAt",
+        "table": "shelf_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"finishedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "shelf_entry",
+          "finishedAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"finishedAt\"",
+        "sql": "ALTER TABLE \"public\".\"shelf_entry\" ADD COLUMN \"finishedAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"finishedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "shelf_entry",
+          "finishedAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.shelf_entry.shelf_entry_state_check_58722a96",
+    "label": "Add check constraint \"shelf_entry_state_check_58722a96\" on \"shelf_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "shelf_entry_state_check_58722a96",
+        "table": "shelf_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"shelf_entry_state_check_58722a96\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "shelf_entry_state_check_58722a96",
+          "public",
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"shelf_entry_state_check_58722a96\"",
+        "sql": "ALTER TABLE \"public\".\"shelf_entry\" ADD CONSTRAINT \"shelf_entry_state_check_58722a96\" CHECK (\"state\" IN ('want', 'reading', 'half', 'read'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"shelf_entry_state_check_58722a96\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "shelf_entry_state_check_58722a96",
+          "public",
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ]
+  }
+]

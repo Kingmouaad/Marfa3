@@ -40,10 +40,10 @@ export default function SignInPage() {
     router.refresh();
   }
 
+  // post: if sent before the page is ready, the password must not land in the address.
   return (
-    <form className="card stack" onSubmit={handleSubmit}>
-        <h1>Sign in</h1>
-        <p className="muted">Pick up where you stopped reading.</p>
+    <form method="post" className="card" onSubmit={handleSubmit}>
+        <h1>Welcome back</h1>
 
         <label>
           Email
@@ -62,11 +62,11 @@ export default function SignInPage() {
         {error ? <p className="error" role="alert">{error}</p> : null}
 
         <button type="submit" disabled={pending}>
-          {pending ? "Signing in…" : "Sign in"}
+          {pending ? "Logging in…" : "Log in"}
         </button>
 
         <p className="muted">
-          No account? <Link href="/auth/register">Sign up</Link>
+          New to Marfa3? <Link href="/auth/register">Create an account</Link>
         </p>
       </form>
   );

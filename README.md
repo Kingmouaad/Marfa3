@@ -14,13 +14,19 @@ Needs Node 22+ and PostgreSQL 15+.
 npm ci
 cp .env.example .env      # then fill in the values
 npm run db:init           # once, on an empty database
+npm run db:seed           # optional: 20 classic books to start with
+npm run db:import-ameri   # optional: Dr. Sami Ameri's books, about 140 MB
 npm run dev
 ```
+
+The seed downloads its books from Project Gutenberg. On a local database it also adds demo readers, shelves and reviews: sign in as `reader@example.com` or `author@example.com` with the password `marfa3-demo`. On any other database it adds only the books, published by a "Marfa3 Library" user that nobody can sign in as; deleting that user removes them.
+
+`db:import-ameri` copies the catalogue of <https://almobadarah.com/publications>, with the PDF where the site offers one. The site reserves all rights, so ask for permission before making a public copy.
 
 No Postgres at hand? Start one with Docker and point both `DATABASE_URL` and `DIRECT_URL` at `postgresql://postgres:postgres@localhost:5432/postgres`:
 
 ```bash
-docker run -d --name marfa3-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16-alpine
+docker run -d --name marfa3-pg -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:5432:5432 -v marfa3-data:/var/lib/postgresql/data postgres:16-alpine
 ```
 
 On macOS and Linux, `npm run dev:composer` instead builds the app and runs it with a local database managed by Composer. Composer's local mode does not support Windows yet.
@@ -29,13 +35,17 @@ On macOS and Linux, `npm run dev:composer` instead builds the app and runs it wi
 
 ```
 src/app/
+  globals.css            the whole look: colours, type, covers, layout
   (main)/                pages with the navbar (the folder name is not in the URL)
   auth/                  login and register
   api/                   auth, book upload, book files and covers
-  actions.ts             shelf, review and like changes
+  actions.ts             shelf, rating, review and like changes
 src/components/          pieces shared between pages
 src/lib/books.ts         every book, shelf and review query
+src/lib/book-form.ts     checks and stores what authors send
 src/lib/book-files.ts    which uploads are accepted
+src/lib/book-text.ts     turns a plain text book into headings and paragraphs
+src/lib/looks.ts         cover and avatar colours
 src/lib/auth/
   guards.ts              requireUser and requireAuthor
   server.ts              Better Auth instance (server only)
@@ -47,7 +57,7 @@ src/prisma/
   contract.json, .d.ts   generated from it, committed
   db.ts                  database client
 migrations/              committed schema history, replayed on deploy
-scripts/                 end-to-end checks
+scripts/                 sample data and end-to-end checks
 module.ts, service.ts    what gets deployed (Composer)
 ```
 

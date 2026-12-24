@@ -1,104 +1,177 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { saveReview, toggleBookLike } from "@/app/actions";
+import { rateBook, toggleBookLike } from "@/app/actions";
 import { BookCover } from "@/components/book-cover";
+import { BookGrid } from "@/components/books";
+import { Empty } from "@/components/empty";
+import { Menu } from "@/components/menu";
+import { ReviewDialog } from "@/components/review-dialog";
 import { ReviewList } from "@/components/review-list";
-import { ShelfControl } from "@/components/shelf-control";
+import { ShelfMenu } from "@/components/shelf-menu";
+import { Stars } from "@/components/stars";
+import { Tabs } from "@/components/tabs";
 import { getUser } from "@/lib/auth/guards";
-import { READABLE } from "@/lib/book-files";
+import { fileSize, READABLE } from "@/lib/book-files";
 import { CATEGORIES } from "@/lib/book-schema";
-import { getBook, getReviews, getShelfState, likesBook } from "@/lib/books";
+import { findBooks, getBook, getOwnReview, getReviews, likesBook } from "@/lib/books";
 
 type Props = PageProps<"/books/[id]">;
+
+const TABS = { reviews: "Reviews", versions: "Versions", similar: "Similar books" };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await getBook((await params).id))?.name };
 }
 
-const fileSize = (bytes: number) =>
-  bytes < 1024 * 1024
-    ? `${Math.ceil(bytes / 1024)} KB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-
-export default async function BookPage({ params }: Props) {
+export default async function BookPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const { tab } = await searchParams;
+  const current = tab === "versions" || tab === "similar" ? tab : "reviews";
   const user = await getUser();
-  const [book, reviews, state, liked] = await Promise.all([
+  const [book, [card], reviews, own, liked] = await Promise.all([
     getBook(id),
+    findBooks({ ids: [id], viewerId: user?.id, limit: 1 }),
     getReviews(user?.id, { bookId: id }),
-    user ? getShelfState(user.id, id) : undefined,
+    user ? getOwnReview(user.id, id) : null,
     user ? likesBook(user.id, id) : false,
   ]);
-  if (!book) notFound();
-  const mine = reviews.find((r) => r.mine);
+  if (!book || !card) notFound();
+  const similar =
+    current === "similar"
+      ? await findBooks({
+          categories: [book.category], exclude: id, viewerId: user?.id, sort: "popular", limit: 8,
+        })
+      : [];
+  const readable = book.files.some((f) => READABLE.includes(f.format));
+  const download = (fileId: string) => (user ? `/api/files/${fileId}` : "/auth/login");
+  const stars = own?.stars ?? 0;
 
   return (
-    <>
-      <article className="detail">
-        <BookCover book={book} />
-        <div className="stack">
-          <h1>{book.name}</h1>
-          <p>
-            {book.writer} ·{" "}
-            <Link href={`/search?category=${book.category}`}>
-              {CATEGORIES[book.category]}
-            </Link>
-          </p>
-          <p className="prose">{book.description}</p>
-          <p className="muted">
-            On {book.shelves} {book.shelves === 1 ? "shelf" : "shelves"}
-          </p>
-          <ShelfControl bookId={book.id} bookName={book.name} state={state} />
-          <div className="row">
-            {book.files.some((f) => READABLE.includes(f.format)) ? (
-              <Link className="button" href={`/books/${book.id}/read`}>
-                Read now
-              </Link>
-            ) : null}
-            {book.files.map((file) => (
-              <a
-                key={file.id}
-                className="button secondary"
-                href={user ? `/api/files/${file.id}` : "/auth/login"}
-              >
-                Download {file.format.toUpperCase()} ({fileSize(file.size)})
-              </a>
-            ))}
-            <form action={toggleBookLike.bind(null, book.id)}>
-              <button className="quiet" aria-pressed={liked}>
-                Like{book.likes ? ` · ${book.likes}` : ""}
-              </button>
-            </form>
-          </div>
-        </div>
-      </article>
-
-      <section>
-        <h2>Reviews</h2>
-        {user ? (
-          <form action={saveReview.bind(null, book.id)} className="card stack review-form">
-            <label>
-              {mine ? "Your review" : "Write a review"}
-              <textarea
-                key={mine?.body}
-                name="body"
-                rows={4}
-                required
-                maxLength={2000}
-                defaultValue={mine?.body}
-              />
-            </label>
-            <p className="muted small">It also appears in the feed.</p>
-            <button>{mine ? "Update review" : "Post review"}</button>
-          </form>
+    <article className="detail">
+      <div className="detail-side">
+        <BookCover book={card} />
+        {readable ? (
+          <Link className="button" href={`/books/${id}/read`}>Read now</Link>
+        ) : null}
+        <ShelfMenu book={card} state={card.shelf} />
+        {book.files.length ? (
+        <Menu className="download" label="Download">
+          {book.files.map((file) => (
+            <a key={file.id} href={download(file.id)}>
+              {file.format.toUpperCase()} <span className="muted">{fileSize(file.size)}</span>
+            </a>
+          ))}
+        </Menu>
         ) : (
-          <p>
-            <Link href="/auth/login">Sign in</Link> to write a review.
-          </p>
+          <p className="muted small">Not available to read here yet.</p>
         )}
-        <ReviewList reviews={reviews} showBook={false} empty="No reviews yet." />
-      </section>
-    </>
+        {book.publisherId === user?.id ? (
+          <Link className="button secondary" href={`/books/${id}/edit`}>Edit book</Link>
+        ) : null}
+      </div>
+
+      <div className="detail-main">
+        <Link className="eyebrow" href={`/search?category=${book.category}`}>
+          {CATEGORIES[book.category]}
+        </Link>
+        <h1 dir="auto">{book.name}</h1>
+        <p className="by">
+          by <Link href={`/search?q=${encodeURIComponent(book.writer)}`}>{book.writer}</Link>
+          {book.year ? ` · ${book.year}` : ""}
+        </p>
+
+        <div className="facts">
+          {card.ratings ? (
+            <div className="score">
+              <strong>{card.rating.toFixed(1)}</strong>
+              <span>
+                <Stars value={card.rating} />
+                <span className="muted small">
+                  {card.ratings} {card.ratings === 1 ? "rating" : "ratings"}
+                </span>
+              </span>
+            </div>
+          ) : (
+            <p className="muted">No ratings yet</p>
+          )}
+          <p className="muted small">
+            On {card.shelves} {card.shelves === 1 ? "shelf" : "shelves"}
+            <br />
+            {book.language}
+          </p>
+          <form action={toggleBookLike.bind(null, id)}>
+            <button className="like" aria-pressed={liked}>
+              Like{book.likes ? ` · ${book.likes}` : ""}
+            </button>
+          </form>
+        </div>
+
+        <div className="your-rating">
+          <form action={rateBook.bind(null, id)} aria-label="Your rating">
+            <p className="eyebrow">Your rating</p>
+            <div className="rate">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button key={n} name="stars" value={n} aria-pressed={stars === n} aria-label={`Rate ${n} of 5`}>
+                  ★
+                </button>
+              ))}
+            </div>
+          </form>
+          {user ? (
+            <ReviewDialog book={card} review={own} />
+          ) : (
+            <Link href="/auth/login">Log in to write a review</Link>
+          )}
+          <span className="muted small">
+            {stars ? `You rated this ${stars} of 5` : "Tap a star to rate"}
+          </span>
+        </div>
+
+        <p
+          className={/^\P{L}*\p{Script=Latin}/u.test(book.description) ? "description latin" : "description"}
+          dir="auto"
+        >
+          {book.description}
+        </p>
+
+        <Tabs name="tab" tabs={TABS} current={current} />
+        {current === "reviews" ? (
+          reviews.length ? (
+            <ReviewList reviews={reviews} showBook={false} />
+          ) : (
+            <Empty title="No reviews yet">Be the first to share what you thought.</Empty>
+          )
+        ) : null}
+        {current === "versions" && !book.files.length ? (
+          <Empty title="No files yet">This book is listed, but nobody has added a file for it.</Empty>
+        ) : null}
+        {current === "versions" && book.files.length ? (
+          <ul className="versions">
+            {book.files.map((file) => (
+              <li key={file.id}>
+                <strong>{file.format === "txt" ? "Plain text" : file.format.toUpperCase()}</strong>
+                <span className="muted">{fileSize(file.size)}</span>
+                {READABLE.includes(file.format) ? (
+                  <Link href={`/books/${id}/read?format=${file.format}`}>Read here</Link>
+                ) : (
+                  <span className="muted">For e-readers</span>
+                )}
+                <a href={download(file.id)}>Download</a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {current === "similar" ? (
+          similar.length ? (
+            <BookGrid books={similar} />
+          ) : (
+            <Empty title="One of a kind" href="/search" action="Browse all books">
+              There is no other book in this category yet.
+            </Empty>
+          )
+        ) : null}
+      </div>
+    </article>
   );
 }

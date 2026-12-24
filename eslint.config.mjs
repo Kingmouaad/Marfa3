@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "migrations/**",
+    "public/pdfjs/**",
     "src/prisma/**/*.d.ts",
     "next-env.d.ts",
   ]),

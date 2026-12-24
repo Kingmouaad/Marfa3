@@ -6,6 +6,7 @@
  *   npm run build
  *   DATABASE_URL=postgresql://... npm run app:verify
  */
+import "dotenv/config";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
@@ -48,6 +49,7 @@ await bootstrapService(
 const run = randomUUID();
 const email = `verify-${run}@example.com`;
 const authorEmail = `verify-author-${run}@example.com`;
+const otherEmail = `verify-other-${run}@example.com`;
 const password = "correct horse battery staple";
 
 const get = (path: string, cookie = "") =>
@@ -94,17 +96,27 @@ async function submit(
   return res;
 }
 
-async function publish(cookie: string, files: [string, BlobPart][], name = "x") {
+/** Publishes a book, or changes `book` when given. */
+async function publish(
+  cookie: string,
+  files: [string, BlobPart][],
+  name = "x",
+  book = "",
+  extra: Record<string, string> = {},
+) {
   const form = new FormData();
   form.set("name", name);
   form.set("writer", "Verify Writer");
   form.set("description", "A book used by the check script.");
   form.set("category", "science");
+  form.set("language", "French");
+  form.set("year", "1905");
   for (const [file, data] of files) form.append("files", new Blob([data]), file);
   const png = Buffer.from("89504e470d0a1a0a00", "hex");
-  form.set("cover", new Blob([png]), "cover.png");
-  return fetch(`${origin}/api/books`, {
-    method: "POST",
+  if (!book) form.set("cover", new Blob([png]), "cover.png");
+  for (const [key, value] of Object.entries(extra)) form.set(key, value);
+  return fetch(`${origin}/api${book || "/books"}`, {
+    method: book ? "PATCH" : "POST",
     headers: { origin, cookie },
     body: form,
   });
@@ -115,13 +127,13 @@ async function verifyBooks(reader: string) {
     (await get(path, cookie)).text();
 
   // Permissions
-  for (const path of ["/tracking", "/comments", "/profile", "/publish"]) {
+  for (const path of ["/tracking", "/comments", "/profile", "/year", "/publish"]) {
     const res = await get(path);
     assert.equal(res.status, 307, `${path} is private`);
     assert.equal(res.headers.get("location"), "/auth/login");
   }
   const pdf = "%PDF-1.4 verify";
-  assert.equal((await get("/publish", reader)).headers.get("location"), "/profile");
+  assert.equal((await get("/publish", reader)).headers.get("location"), "/dashboard");
   assert.equal((await publish("", [["a.pdf", pdf]])).status, 401);
   assert.equal((await publish(reader, [["a.pdf", pdf]])).status, 403);
 
@@ -149,6 +161,12 @@ async function verifyBooks(reader: string) {
   assert.ok(!(await find(`100_ Verify_${run}`)).includes(book), "wildcards are literal");
   assert.ok((await find(run, "&category=science")).includes(book), "category matches");
   assert.ok(!(await find(run, "&category=history")).includes(book), "category excludes");
+  const filter = "&language=French&century=19&category=history&category=science";
+  assert.ok((await find(run, filter)).includes(book), "filters combine");
+  assert.ok(!(await find(run, "&language=Arabic")).includes(book), "language excludes");
+  assert.ok(!(await find(run, "&century=18")).includes(book), "century excludes");
+  assert.ok(!(await find(run, "&stars=4")).includes(book), "unrated books have no stars");
+  assert.equal((await get("/search?category=nope&stars=9&page=-1&sort=x")).status, 200);
 
   // Reading and downloading
   const page = await text(book);
@@ -161,10 +179,37 @@ async function verifyBooks(reader: string) {
   assert.match(saved.headers.get("content-disposition")!, /^attachment/);
   const viewed = await get(`${files[0]}?view=1`, reader);
   assert.match(viewed.headers.get("content-disposition")!, /^inline/);
-  assert.ok((await text(`${book}/read`)).includes("<iframe"), "reader shows the file");
+  assert.ok((await text(`${book}/read`)).includes("pdf-reader"), "PDF opens in our reader");
+  assert.ok(
+    (await text(`${book}/read?format=txt`)).includes("plain سلام</p>"),
+    "text is typeset in the app",
+  );
   assert.equal((await get(`${book}/read`)).status, 307, "reader needs an account");
   const cover = await get(`/api/covers/${book.slice("/books/".length)}`);
   assert.equal(cover.headers.get("content-type"), "image/png");
+
+  // Editing: only by the author who published it
+  const other = cookieOf(
+    await post("/sign-up/email", { name: "Other Author", email: otherEmail, password, isAuthor: true }),
+  );
+  assert.equal((await publish("", [], name, book)).status, 401);
+  assert.equal((await publish(reader, [], name, book)).status, 403);
+  assert.equal((await publish(other, [], "Stolen", book)).status, 404);
+  assert.equal((await get(`${book}/edit`, other)).status, 404, "edit page is private");
+  assert.ok(!(await text(book, other)).includes(`${book}/edit`), "no edit link for others");
+  assert.ok((await text(book, author)).includes(`${book}/edit`), "edit link for the author");
+  assert.equal((await publish(author, [], "", book)).status, 400, "edits are validated");
+  const edited = { description: "Edited words.", year: "" };
+  assert.equal((await publish(author, [], name, book, edited)).status, 200, "book is edited");
+  const after = await text(book);
+  assert.ok(after.includes("Edited words.") && !after.includes("1905"), "details changed");
+  assert.equal(new Set(after.match(/\/api\/files\/[\w-]+/g)).size, 2, "files are kept");
+  const swap = await publish(author, [["b.txt", "second edition"]], name, book, { remove: "pdf", removeCover: "on" });
+  assert.equal(swap.status, 200);
+  assert.ok((await text(`${book}/read`)).includes("second edition</p>"), "file is replaced");
+  assert.ok(!(await text(`${book}?tab=versions`)).includes("PDF</strong>"), "version is removed");
+  assert.equal((await get(`/api/covers/${book.slice("/books/".length)}`)).status, 404, "cover is removed");
+  assert.equal((await publish(author, [], name, book, { remove: "txt" })).status, 400, "one file stays");
 
   // Shelves
   const signedOut = await submit(book, 'value="reading"', "", { state: "reading" });
@@ -174,21 +219,36 @@ async function verifyBooks(reader: string) {
   await submit(book, 'value="reading"', reader, { state: "half" });
   assert.match(
     await text(book),
-    /<button[^>]*aria-pressed="true"[^>]*>Half read|<button[^>]*value="half"[^>]*aria-pressed="true"/,
+    /<button[^>]*aria-pressed="true"[^>]*>Half read/,
   );
   assert.ok((await text("/trending", "")).includes(book), "book is trending");
   assert.ok((await text("/", "")).includes(book), "book is on the home page");
   assert.ok(!(await text("/tracking", author)).includes(name), "shelves are private");
 
+  // Ratings count without words, and stay out of the feed
+  await submit(book, "Rate 4 of 5", reader, { stars: "4" });
+  assert.ok((await find(run, "&stars=4")).includes(book), "rating is counted");
+  assert.ok((await text("/tracking")).includes("Half read"), "rating keeps the shelf");
+  assert.ok(!(await text("/feed", "")).includes(name), "a bare rating is not in the feed");
+
   // Reviews
   const opinion = `Opinion ${run}`;
-  await submit(book, 'name="body"', reader, { body: opinion });
+  await submit(book, 'name="body"', reader, { stars: "5", body: opinion });
   assert.ok((await text("/feed", "")).includes(opinion), "review is in the feed");
   assert.ok((await text("/comments")).includes(opinion), "review is in my reviews");
   assert.ok(!(await text("/comments", author)).includes(opinion), "my reviews are mine");
-  await submit(book, 'name="body"', reader, { body: `${opinion} edited` });
-  assert.ok((await text("/feed", "")).includes(`${opinion} edited`), "review is edited");
+  assert.ok((await find(run, "&stars=4")).includes("5.0"), "review replaces the rating");
+  await submit(book, 'name="body"', reader, { stars: "2", body: `${opinion} edited`, spoiler: "on" });
+  const feed = await text("/feed", "");
+  assert.ok(feed.includes(`${opinion} edited`), "review is edited");
+  assert.ok(feed.includes("contains spoilers"), "spoilers are marked");
+  assert.ok(!(await find(run, "&stars=4")).includes(book), "rating went down");
   assert.ok(!(await text(book, author)).includes(">Delete<"), "not the author's review");
+
+  // Rating an unshelved book finishes it, and the year counts it
+  await submit(book, "Rate 3 of 5", author, { stars: "3" });
+  assert.ok((await text("/profile?shelf=read", author)).includes(book), "book is finished");
+  assert.ok((await text("/year", author)).includes("Science"), "year counts the category");
 
   // Likes switch on and off
   const reviewLiked = async () =>
@@ -204,9 +264,18 @@ async function verifyBooks(reader: string) {
   await submit(book, 'value="remove"', reader, { state: "remove" });
   assert.ok(!(await text("/tracking")).includes(name), "book is removed");
 
-  // A reader can become an author
-  await submit("/profile", "Become an author", reader);
-  assert.equal((await get("/publish", reader)).status, 200);
+  // Deleting takes everything with it
+  await submit(book, 'value="reading"', reader, { state: "reading" });
+  await submit(`${book}/edit`, "Delete for good", author);
+  assert.equal((await get(book)).status, 404, "book is deleted");
+  assert.ok(!(await text("/tracking")).includes(name), "and leaves the shelves");
+
+  // The choice made at registration is final
+  await post("/update-user", { isAuthor: true }, reader);
+  assert.equal((await get("/publish", reader)).status, 307, "still a reader");
+  const renamed = await post("/update-user", { name: "Renamed" }, reader);
+  assert.equal(renamed.status, 200, "other details can change");
+  assert.ok((await text("/profile")).includes("Renamed"), "name is updated");
 }
 
 let failed = false;
@@ -256,7 +325,7 @@ try {
 } finally {
   const db = postgres<Contract>({ contractJson, url });
   await db.orm.public.User.where((u) =>
-    u.email.in([email, authorEmail]),
+    u.email.in([email, authorEmail, otherEmail]),
   ).deleteAndCount();
 }
 // The booted server has no close(); exiting stops it.
