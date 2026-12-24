@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BookCover } from "@/components/book-cover";
 import { Stars } from "@/components/stars";
-import { SHELF_STATES } from "@/lib/book-schema";
+import { CATEGORIES, SHELF_STATES } from "@/lib/book-schema";
 import type { BookCardData } from "@/lib/books";
 import { coverColors, hash } from "@/lib/looks";
 
@@ -61,31 +61,56 @@ export function BookRow({ books, label }: { books: BookCardData[]; label: string
   );
 }
 
-/** Books standing on the quay, spines out. */
+/** Books standing on the quay, covers out. */
 export function Quay({ books }: { books: BookCardData[] }) {
   return (
     <div className="quay">
       <ul>
-        {books.map((book, i) => {
-          const h = hash(book.name);
-          return (
-            <li key={book.id} style={{ animationDelay: `${i * 35}ms` }}>
-              <Link
-                href={`/books/${book.id}`}
-                title={`${book.name}, ${book.writer}`}
-                style={{
-                  ...coverColors(book.name),
-                  height: 150 + (h % 7) * 11,
-                  width: 34 + ((h >>> 4) % 4) * 6,
-                }}
-              >
-                <span dir="auto">{book.name}</span>
-              </Link>
-            </li>
-          );
-        })}
+        {books.map((book, i) => (
+          <li
+            key={book.id}
+            style={{ width: 92 + (hash(book.name) % 4) * 10, animationDelay: `${i * 35}ms` }}
+          >
+            <Link
+              href={`/books/${book.id}`}
+              title={`${book.name}, ${book.writer}`}
+              aria-label={`${book.name}, ${book.writer}`}
+            >
+              <BookCover book={book} />
+            </Link>
+          </li>
+        ))}
       </ul>
       <div className="water" aria-hidden="true" />
     </div>
+  );
+}
+
+/** One box per category that has books. Its colour and covers slide up on hover. */
+export function CategoryCards({ counts, books }: { counts: Record<string, number>; books: BookCardData[] }) {
+  return (
+    <ul className="categories">
+      {Object.entries(CATEGORIES).filter(([value]) => counts[value]).map(([value, label]) => {
+        const { background, color } = coverColors(label);
+        const shown = books
+          .filter((b) => b.category === value)
+          .sort((a, b) => Number(b.cover) - Number(a.cover))
+          .slice(0, 3);
+        return (
+          <li key={value}>
+            <Link
+              href={`/search?category=${value}`}
+              style={{ "--fill": background, "--on-fill": color } as React.CSSProperties}
+            >
+              <strong>{label}</strong>
+              <small>{counts[value]} {counts[value] === 1 ? "book" : "books"}</small>
+              <span aria-hidden="true">
+                {shown.map((book) => <BookCover key={book.id} book={book} />)}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
