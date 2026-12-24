@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PdfReader } from "@/components/pdf-reader";
 import { TextReader } from "@/components/text-reader";
 import { requireUser } from "@/lib/auth/guards";
 import { READABLE } from "@/lib/book-files";
@@ -31,6 +32,7 @@ export default async function ReadPage({ params, searchParams }: Props) {
   const file =
     files.find((f) => f.format === format) ?? files.find((f) => f.format === "pdf") ?? files[0];
   if (!book || !file) notFound();
+  if (file.format === "pdf") return <PdfReader key={file.id} id={id} name={book.name} fileId={file.id} />;
   const text =
     file.format === "txt" && file.size <= MAX_TYPESET_BYTES ? await getBookText(id) : null;
 
@@ -39,7 +41,6 @@ export default async function ReadPage({ params, searchParams }: Props) {
       <div className="reader-bar">
         <Link href={`/books/${id}`}>← Back</Link>
         <strong dir="auto">{book.name}</strong>
-        {/* Phones often cannot show a PDF inside a page. */}
         {text ? null : <a href={`/api/files/${file.id}?view=1`}>Open full screen</a>}
       </div>
       {text ? (

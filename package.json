@@ -7,6 +7,7 @@
   "scripts": {
     "app:verify": "tsx scripts/verify-app.ts",
     "auth:verify": "tsx scripts/verify-auth-adapter.ts",
+    "prebuild": "node scripts/copy-pdfjs.mjs",
     "build": "next build",
     "composer:deploy": "prisma deploy module.ts",
     "composer:dev": "prisma dev module.ts",
@@ -17,6 +18,7 @@
     "db:update": "prisma db update",
     "db:verify": "prisma db verify",
     "deploy": "npm run build && npm run composer:deploy",
+    "predev": "node scripts/copy-pdfjs.mjs",
     "dev": "next dev",
     "dev:composer": "npm run build && npm run composer:dev",
     "lint": "eslint",
@@ -36,6 +38,7 @@
     "better-auth": "^1.7.32",
     "dotenv": "^18.0.5",
     "next": "16.5.3",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "temporal-polyfill": "^1.0.4",

@@ -288,7 +288,7 @@ input[type="radio"], input[type="checkbox"] { width: 1.1rem; height: 1.1rem; mar
 .nav nav a:hover, .nav nav a[aria-current], .join a:not(.button):hover { color: var(--ink); }
 .join { display: flex; align-items: center; gap: 1.2rem; }
 
-.page {
+.site-page {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -300,8 +300,8 @@ input[type="radio"], input[type="checkbox"] { width: 1.1rem; height: 1.1rem; mar
   padding: 2.5rem 1.6rem 5.5rem;
 }
 
-.page > header { display: grid; gap: 0.6rem; }
-.page:has(> .tabs) { gap: 1.9rem; }
+.site-page > header { display: grid; gap: 0.6rem; }
+.site-page:has(> .tabs) { gap: 1.9rem; }
 section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 
 .narrow, .medium {
@@ -985,7 +985,7 @@ button.danger:not(.text) { border-color: var(--danger); background: var(--danger
 .roles > p { grid-column: 1 / -1; }
 
 /* ---------- Reading ---------- */
-.page:has(> .reader) { max-width: none; padding: 0 0 4rem; }
+.site-page:has(> .reader) { max-width: none; padding: 0 0 4rem; }
 .reader-bar { position: sticky; top: 4.1rem; z-index: 20; display: flex; align-items: center; gap: 1rem; min-height: 3.25rem; padding: 0.4rem 8.5rem 0.4rem 1.6rem; border-bottom: 1px solid var(--line); background: var(--card); }
 .reader-bar strong { flex: 1; overflow: hidden; font: 600 1.05rem var(--serif); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .reader:has(iframe) .reader-bar { padding-right: 1.6rem; }
@@ -999,6 +999,35 @@ button.danger:not(.text) { border-color: var(--danger); background: var(--danger
 .book-page .verse { margin: 1.4em 0; white-space: pre-wrap; }
 .book-page h2 { margin: 3em 0 1.4em; font-size: 1.5em; font-weight: 500; text-align: center; }
 .reader iframe { display: block; width: 100%; height: calc(100dvh - 7.4rem); border: 0; background: #fff; }
+
+/* ---------- PDF reader ---------- */
+/* PDF.js owns the class names .pdfViewer, .page (and its ::after) and .canvasWrapper. */
+html:root { color-scheme: light; } /* its stylesheet turns this into "light dark" */
+body:has(.pdf-reader) :is(.nav, .foot, .skip) { display: none; }
+.pdf-reader { --tint: #fff; position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--tint) 90%, #000); }
+.pdf-reader.dark { background: color-mix(in srgb, var(--tint) 70%, #000); }
+.pdf-scroll { position: absolute; inset: 0; overflow: auto; outline: none; touch-action: pan-x pan-y; }
+.pdf-reader .pdfViewer { padding: 0.75rem 0 6.5rem; }
+.pdf-reader .page { isolation: isolate; margin: 0 auto 0.75rem; background: #fff; box-shadow: 0 1px 8px rgb(0 0 0 / 0.16); }
+/* The page colour is laid over the page: multiplied so ink stays dark, or on a turned-over page for dark colours. */
+.pdf-reader .page::before { content: ""; position: absolute; inset: 0; z-index: 5; background: var(--tint); mix-blend-mode: multiply; pointer-events: none; }
+.pdf-reader.dark .page { background: #000; }
+.pdf-reader.dark .canvasWrapper { filter: invert(1) hue-rotate(180deg); }
+.pdf-reader.dark .page::before { mix-blend-mode: screen; }
+.pdf-status { position: absolute; inset: 0; display: grid; place-content: center; gap: 1rem; padding: 2rem; text-align: center; }
+.pdf-bar { position: absolute; left: 50%; bottom: max(1.75rem, env(safe-area-inset-bottom)); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.15rem 0.9rem; width: max-content; max-width: calc(100vw - 1.5rem); padding: 0.4rem 0.75rem; border: 1px solid var(--line-strong); border-radius: 1.6rem; background: var(--card); box-shadow: var(--shadow-high); transform: translateX(-50%); }
+.pdf-bar > * { display: flex; align-items: center; gap: 0.15rem; margin: 0; }
+.pdf-bar :is(button, a):not(.swatch) { display: grid; place-items: center; min-width: 2.4rem; min-height: 2.4rem; padding: 0 0.4rem; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 500 1.1rem var(--sans); text-decoration: none; }
+.pdf-bar :is(button, a):not(.swatch):hover { background: var(--hover); color: var(--ink); }
+.pdf-bar .percent { min-width: 3.6rem; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.pdf-bar input[type="number"] { width: 3.2rem; min-height: 2rem; padding: 0 0.3rem; font-size: 0.85rem; text-align: center; appearance: textfield; }
+.pdf-bar input[type="number"]::-webkit-inner-spin-button { display: none; }
+.pdf-bar .colors { gap: 0.45rem; }
+.pdf-bar .swatch { flex: none; width: 1.6rem; min-width: 0; height: 1.6rem; min-height: 0; padding: 0; border: 1px solid var(--control); border-radius: 50%; cursor: pointer; }
+.pdf-bar .swatch[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pdf-bar label.swatch { overflow: hidden; background: conic-gradient(#e66, #ec5, #6c6, #5bd, #86d, #e66); }
+.pdf-bar label.swatch:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pdf-bar label.swatch input { width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
 
 /* ---------- Motion ---------- */
 @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
@@ -1017,8 +1046,8 @@ button.danger:not(.text) { border-color: var(--danger); background: var(--danger
   .nav .account, .nav .join { order: 1; margin-left: auto; }
   .nav .search { order: 2; flex: 1 0 100%; max-width: none; }
   .nav nav { order: 3; flex: 1 0 100%; margin: 0; overflow-x: auto; }
-  .page { gap: 2.5rem; padding: 1.75rem 1.1rem 4rem; }
-  .page > .hero { padding-top: 0.5rem; }
+  .site-page { gap: 2.5rem; padding: 1.75rem 1.1rem 4rem; }
+  .site-page > .hero { padding-top: 0.5rem; }
   .search-page, .publish { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
   .publish aside { position: static; width: 9rem; justify-self: center; }
   .detail { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
@@ -1037,6 +1066,8 @@ button.danger:not(.text) { border-color: var(--danger); background: var(--danger
 }
 
 @media (max-width: 480px) {
+  .pdf-bar { gap: 0 0.6rem; padding: 0.2rem 0.6rem; bottom: 1.1rem; }
+  .pdf-bar .full { display: none; }
   .reviews.cards > li { grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0.9rem; padding: 1rem; }
   .versions li { grid-template-columns: 1fr 1fr; }
   .roles { grid-template-columns: 1fr; }

@@ -44,8 +44,9 @@ export default function SignUpPage() {
     router.refresh();
   }
 
+  // post: if sent before the page is ready, the password must not land in the address.
   return (
-    <form className="card" onSubmit={handleSubmit}>
+    <form method="post" className="card" onSubmit={handleSubmit}>
         <h1>Create your account</h1>
 
         <label>

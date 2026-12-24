@@ -179,7 +179,7 @@ async function verifyBooks(reader: string) {
   assert.match(saved.headers.get("content-disposition")!, /^attachment/);
   const viewed = await get(`${files[0]}?view=1`, reader);
   assert.match(viewed.headers.get("content-disposition")!, /^inline/);
-  assert.ok((await text(`${book}/read`)).includes("<iframe"), "reader shows the file");
+  assert.ok((await text(`${book}/read`)).includes("pdf-reader"), "PDF opens in our reader");
   assert.ok(
     (await text(`${book}/read?format=txt`)).includes("plain سلام</p>"),
     "text is typeset in the app",
