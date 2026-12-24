@@ -13,6 +13,7 @@
     "contract:emit": "prisma contract emit",
     "db:init": "prisma db init",
     "db:seed": "tsx scripts/seed.ts",
+    "db:import-ameri": "tsx scripts/import-ameri.ts",
     "db:update": "prisma db update",
     "db:verify": "prisma db verify",
     "deploy": "npm run build && npm run composer:deploy",

@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth/guards";
+import { redirect } from "next/navigation";
+import { requireAuthor, requireUser } from "@/lib/auth/guards";
 import { reviewSchema, shelfStateSchema, starsSchema } from "@/lib/book-schema";
 import { db } from "@/prisma/db";
 
@@ -64,6 +65,14 @@ export async function deleteReview(id: string) {
   const { id: userId } = await requireUser();
   await db.orm.public.Review.where({ id, userId }).deleteAndCount();
   refresh();
+}
+
+/** Takes its files, shelf entries, ratings and reviews with it. */
+export async function deleteBook(id: string) {
+  const { id: publisherId } = await requireAuthor();
+  await db.orm.public.Book.where({ id, publisherId }).deleteAndCount();
+  refresh();
+  redirect("/dashboard");
 }
 
 export async function toggleBookLike(bookId: string) {

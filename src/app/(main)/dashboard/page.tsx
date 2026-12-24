@@ -47,7 +47,7 @@ export default async function DashboardPage() {
             <Link href="/publish">Publish a book →</Link>
           </div>
           {published.length ? (
-            <BookGrid books={published} />
+            <BookGrid books={published} manage />
           ) : (
             <Empty title="Nothing published yet" href="/publish" action="Publish your first book">
               Upload a PDF, EPUB or text file and readers can find it right away.

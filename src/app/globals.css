@@ -834,7 +834,9 @@ section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .rate button:hover { transform: scale(1.15); }
 
 .description { max-width: 38rem; color: #3a332a; font: 400 1.15rem/1.62 var(--serif); white-space: pre-line; overflow-wrap: anywhere; }
-.description:dir(ltr)::first-letter { float: left; padding: 0.35rem 0.6rem 0 0; color: var(--accent); font-size: 3.5rem; font-weight: 600; line-height: 0.82; }
+/* Not for Arabic, where a large first letter cuts the word. A class, since the build rewrites :dir(). */
+.description:not(.latin) { margin-left: auto; }
+.description.latin::first-letter { float: left; padding: 0.35rem 0.6rem 0 0; color: var(--accent); font-size: 3.5rem; font-weight: 600; line-height: 0.82; }
 .detail-main .tabs { margin-top: 0.8rem; }
 
 .versions { overflow: hidden; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); }
@@ -956,6 +958,14 @@ section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .card { display: grid; gap: 1.1rem; padding: 1.9rem; }
 .publish { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 .publish aside { position: sticky; top: 5.6rem; display: grid; gap: 1rem; text-align: center; }
+.current-files { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; border: 0; }
+.current-files legend { margin-bottom: 0.4rem; color: var(--ink-2); font-size: 0.8125rem; font-weight: 500; }
+.current-files label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 400; }
+.danger-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.danger-zone h2 { font-size: 1.2rem; }
+.danger-zone footer { justify-content: flex-end; }
+button.danger:not(.text) { border-color: var(--danger); background: var(--danger); }
+.manage { display: inline-block; padding: 0.4rem 0; font-size: 0.85rem; font-weight: 600; }
 .publish .cover { box-shadow: 0 18px 44px rgb(38 33 26 / 0.28); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 

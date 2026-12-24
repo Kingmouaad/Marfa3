@@ -12,6 +12,11 @@ export const CONTENT_TYPES: Record<BookFormat, string> = {
   txt: "text/plain; charset=utf-8",
 };
 
+export const fileSize = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${Math.ceil(bytes / 1024)} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
 const ascii = (data: Uint8Array, start: number, end: number) =>
   String.fromCharCode(...data.subarray(start, end));
 
