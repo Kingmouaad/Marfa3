@@ -29,8 +29,16 @@ export const auth = betterAuth({
   },
   user: {
     additionalFields: {
-      // Anyone may declare themselves an author, at sign-up or from /profile.
+      // Everyone picks reader or author for themselves when they register.
       isAuthor: { type: "boolean", required: false, defaultValue: false },
+    },
+  },
+  databaseHooks: {
+    user: {
+      update: {
+        // The choice is final: refuse updates that try to change it.
+        before: async (data) => ("isAuthor" in data ? false : undefined),
+      },
     },
   },
   plugins: [nextCookies()],

@@ -32,7 +32,7 @@ export async function popularBooks(limit: number, sinceDays?: number) {
       FROM shelf_entry s
       WHERE s."addedAt" >= ${since}::text::timestamptz
       GROUP BY s."bookId"
-      ORDER BY count(*) DESC, s."bookId"
+      ORDER BY count(*) DESC, max(s."addedAt") DESC
       LIMIT ${String(limit)}::text::int`
       .returnsRow({ id: "pg/text@1" })
       .build(),

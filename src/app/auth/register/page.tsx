@@ -31,7 +31,7 @@ export default function SignUpPage() {
 
     const result = await signUp.email({
       ...parsed.data,
-      isAuthor: formData.has("isAuthor"),
+      isAuthor: formData.get("role") === "author",
     });
     setPending(false);
 
@@ -68,10 +68,24 @@ export default function SignUpPage() {
           />
         </label>
 
-        <label className="check">
-          <input name="isAuthor" type="checkbox" />
-          I am an author and want to publish books
-        </label>
+        <fieldset>
+          <legend>I am joining as</legend>
+          <label className="check">
+            <input name="role" type="radio" value="reader" required />
+            <span>
+              A reader
+              <span className="muted small">Shelve, read and review books</span>
+            </span>
+          </label>
+          <label className="check">
+            <input name="role" type="radio" value="author" />
+            <span>
+              An author
+              <span className="muted small">All of that, and publish your own</span>
+            </span>
+          </label>
+          <p className="muted small">You cannot change this later.</p>
+        </fieldset>
 
         {error ? <p className="error" role="alert">{error}</p> : null}
 

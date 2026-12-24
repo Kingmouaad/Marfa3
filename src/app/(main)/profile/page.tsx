@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { becomeAuthor } from "@/app/actions";
 import { requireUser } from "@/lib/auth/guards";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -22,15 +21,7 @@ export default async function ProfilePage() {
         <Link className="button" href="/publish">
           Publish a book
         </Link>
-      ) : (
-        <form action={becomeAuthor} className="card stack">
-          <h2>Publish your own books</h2>
-          <p className="muted">
-            Become an author to upload books. You keep your shelves and reviews.
-          </p>
-          <button>Become an author</button>
-        </form>
-      )}
+      ) : null}
     </>
   );
 }
