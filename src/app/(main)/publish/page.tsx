@@ -7,9 +7,12 @@ export const metadata: Metadata = { title: "Publish a book" };
 export default async function PublishPage() {
   const user = await requireAuthor();
   return (
-    <>
-      <h1>Publish a book</h1>
+    <div className="medium">
+      <header>
+        <p className="eyebrow">For authors</p>
+        <h1>Publish a book</h1>
+      </header>
       <PublishForm writer={user.name} />
-    </>
+    </div>
   );
 }

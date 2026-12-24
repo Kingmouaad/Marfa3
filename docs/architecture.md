@@ -4,7 +4,7 @@
 
 Marfa3 lets people organise the books they read, read or download them, and share reviews. There are two actors:
 
-- **Readers** search for books, put them on a shelf (want to read, reading, half read), read them in the app, download them, like them and review them.
+- **Readers** search for books, put them on a shelf (want to read, reading, half read, finished), read them in the app, download them, like, rate and review them.
 - **Authors** can do all of that and also publish books. Each person chooses reader or author when they register, and the choice is final.
 
 | Part | Choice |
@@ -20,16 +20,17 @@ One Next.js process serves both the pages and the auth API. There is no separate
 
 | Route | Shows | Who |
 |---|---|---|
-| `/` | Most shelved books, categories, latest reviews | everyone |
-| `/search` | Books by name or writer, and by category | everyone |
-| `/trending` | Most shelved in the last 30 days | everyone |
+| `/` | Trending books, latest reviews, categories, highest rated, and suggestions once you have a shelf | everyone |
+| `/search` | Books by name or writer, filtered by category, rating, year and language | everyone |
+| `/trending` | Most shelved this week, this month or ever | everyone |
 | `/feed` | Everyone's reviews, newest first | everyone |
-| `/books/[id]` | One book, its files and reviews | everyone |
+| `/books/[id]` | One book, its rating, reviews, files and similar books | everyone |
 | `/books/[id]/read` | The book itself | signed in |
 | `/dashboard` | Shelf counts, current books, published books | signed in |
 | `/tracking` | Your shelves | signed in |
 | `/comments` | Reviews you wrote | signed in |
-| `/profile` | Your details | signed in |
+| `/profile` | Your details, numbers, shelves and latest reviews | signed in |
+| `/year` | Your year: books finished, favourite categories, ratings given | signed in |
 | `/publish` | Upload a book | authors |
 | `/auth/login`, `/auth/register` | Sign in, sign up | everyone |
 
@@ -59,11 +60,11 @@ Defined in `src/prisma/contract.prisma`. The first four tables are the ones Bett
 | `account` | One way of signing in. The password hash is here, not on `user` |
 | `session` | One signed-in browser: unique token, expiry, IP address, user agent |
 | `verification` | Short-lived codes, for email verification or password reset. Not used yet |
-| `book` | Name, writer, description, category and who published it |
+| `book` | Name, writer, description, category, language, year and who published it |
 | `book_file` | One downloadable version of a book: PDF, EPUB or text, at most one of each |
 | `book_cover` | The cover image, if any |
-| `shelf_entry` | A book on someone's shelf, with its state |
-| `review` | One review per person and book |
+| `shelf_entry` | A book on someone's shelf, with its state and when it was finished |
+| `review` | One per person and book: stars, words, or both, and whether it gives the story away |
 | `book_like`, `review_like` | Who liked what |
 
 Deleting a user deletes everything they own (`onDelete: Cascade`), including the books they published and other people's reviews of those books. Keeping passwords in `account` means a user can later add Google sign-in without changing `user`.
@@ -126,16 +127,27 @@ Files sit in their own tables, so listing books never loads them, and they are s
 
 Files are served from our own address, so a disguised web page could act as the visitor. `lib/book-files.ts` works out the type from the bytes, ignores the claimed name and type, and refuses anything else. Responses also tell browsers not to guess the type.
 
-### 11. The browser is the reader
+### 11. Text is typeset by us, PDF by the browser
 
-PDF and text open in an `<iframe>` using the browser's own viewer, so there is no reader library to maintain. EPUB would need one, so it is download only.
+Plain text books are split into headings, paragraphs and verse by `lib/book-text.ts` and shown as a normal page, with adjustable text size, a progress line and the last position remembered in that browser. PDF opens in an `<iframe>` using the browser's own viewer. EPUB would need a reader library, so it is download only.
+
+### 12. One query lists books
+
+Every list of books, from the home page to a shelf, is `findBooks()` in `lib/books.ts` with different options. Ratings, shelf counts and the visitor's own shelf state are worked out in that one place, so a number cannot differ between pages. It is raw SQL because it joins and counts across several tables at once.
+
+### 13. A rating is a review without words
+
+Stars and text share the `review` row, so a person has one opinion per book and adding words later keeps the stars. The feed shows only rows with words. Rating a book that is not on your shelves puts it on Finished.
+
+### 14. Covers are drawn, not required
+
+Most uploads have no cover, and grey placeholders made the site look unfinished. `book-cover.tsx` typesets the title on a colour chosen from the book's name, so a book always looks the same. An uploaded image replaces it.
 
 ## Known limits
 
 - Authors cannot edit or delete a published book yet, and nobody moderates uploads or reviews.
-- Search shows the newest 60 matches and the feed the newest 50 reviews, without paging.
+- The feed shows the newest 50 reviews, without paging. Search shows 20 books a page.
 - Phones often cannot show a PDF inside a page. The reader has an "Open full screen" link for that.
-
 - Email addresses are not verified, and there is no password reset. Both need an email provider.
 - Better Auth's rate limiting is on in production but counts in memory, so each instance counts separately and a restart resets it. Use database storage before running several instances.
 - `docs/prisma-8.md` is Prisma's general introduction, not specific to this app.
