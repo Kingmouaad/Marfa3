@@ -56,7 +56,7 @@ export default async function MainLayout({
           )}
         </div>
       </header>
-      <main id="main" className="page">{children}</main>
+      <main id="main" className="site-page">{children}</main>
       <footer className="foot">
         <Brand />
         <p>A harbor for readers.</p>

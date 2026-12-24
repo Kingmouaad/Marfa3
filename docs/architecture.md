@@ -128,9 +128,9 @@ Files sit in their own tables, so listing books never loads them, and they are s
 
 Files are served from our own address, so a disguised web page could act as the visitor. `lib/book-files.ts` works out the type from the bytes, ignores the claimed name and type, and refuses anything else. Responses also tell browsers not to guess the type.
 
-### 11. Text is typeset by us, PDF by the browser
+### 11. Text is typeset by us, PDF by PDF.js
 
-Plain text books are split into headings, paragraphs and verse by `lib/book-text.ts` and shown as a normal page, with adjustable text size, a progress line and the last position remembered in that browser. PDF opens in an `<iframe>` using the browser's own viewer. EPUB would need a reader library, so it is download only.
+Plain text books are split into headings, paragraphs and verse by `lib/book-text.ts` and shown as a normal page, with adjustable text size, a progress line and the last position remembered in that browser. PDF opens in `pdf-reader.tsx`, built on PDF.js, because phones often cannot show a PDF inside a page and browsers do not let us change its colours. It hides the rest of the site and keeps one small bar: page, zoom, page colour, full screen. Page, zoom and colour are remembered in that browser. The colour is laid over the page with CSS blending, so changing it never redraws the PDF. `scripts/copy-pdfjs.mjs` copies the files PDF.js loads while running into `public/pdfjs` before every dev start and build. EPUB would need a reader library, so it is download only.
 
 ### 12. One query lists books
 
@@ -149,7 +149,7 @@ Most uploads have no cover, and grey placeholders made the site look unfinished.
 - Nobody moderates uploads or reviews.
 - Browsers keep a cover for a day, so readers can see the old one that long after an author replaces it.
 - The feed shows the newest 50 reviews, without paging. Search shows 20 books a page.
-- Phones often cannot show a PDF inside a page. The reader has an "Open full screen" link for that.
+- The PDF reader downloads the whole file before showing the first page, and has no search inside the book.
 - Email addresses are not verified, and there is no password reset. Both need an email provider.
 - Better Auth's rate limiting is on in production but counts in memory, so each instance counts separately and a restart resets it. Use database storage before running several instances.
 - `docs/prisma-8.md` is Prisma's general introduction, not specific to this app.

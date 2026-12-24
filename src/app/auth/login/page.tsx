@@ -40,8 +40,9 @@ export default function SignInPage() {
     router.refresh();
   }
 
+  // post: if sent before the page is ready, the password must not land in the address.
   return (
-    <form className="card" onSubmit={handleSubmit}>
+    <form method="post" className="card" onSubmit={handleSubmit}>
         <h1>Welcome back</h1>
 
         <label>
