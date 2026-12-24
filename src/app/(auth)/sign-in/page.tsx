@@ -3,10 +3,10 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signUp } from "@/lib/auth-client";
-import { signUpSchema } from "@/lib/auth-schema";
+import { signIn } from "@/lib/auth/client";
+import { signInSchema } from "@/lib/auth/schema";
 
-export default function SignUpPage() {
+export default function SignInPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -17,8 +17,7 @@ export default function SignUpPage() {
     setPending(true);
 
     const formData = new FormData(event.currentTarget);
-    const parsed = signUpSchema.safeParse({
-      name: formData.get("name"),
+    const parsed = signInSchema.safeParse({
       email: formData.get("email"),
       password: formData.get("password"),
     });
@@ -29,11 +28,11 @@ export default function SignUpPage() {
       return;
     }
 
-    const result = await signUp.email(parsed.data);
+    const result = await signIn.email(parsed.data);
     setPending(false);
 
     if (result.error) {
-      setError(result.error.message ?? "Sign up failed");
+      setError(result.error.message ?? "Sign in failed");
       return;
     }
 
@@ -43,13 +42,9 @@ export default function SignUpPage() {
   return (
     <main className="auth-shell">
       <form className="auth-card" onSubmit={handleSubmit}>
-        <h1>Create account</h1>
-        <p className="muted">Sign up with email and password.</p>
+        <h1>Sign in</h1>
+        <p className="muted">Welcome back.</p>
 
-        <label>
-          Name
-          <input name="name" type="text" autoComplete="name" required />
-        </label>
         <label>
           Email
           <input name="email" type="email" autoComplete="email" required />
@@ -59,8 +54,7 @@ export default function SignUpPage() {
           <input
             name="password"
             type="password"
-            autoComplete="new-password"
-            minLength={8}
+            autoComplete="current-password"
             required
           />
         </label>
@@ -68,11 +62,11 @@ export default function SignUpPage() {
         {error ? <p className="error">{error}</p> : null}
 
         <button type="submit" disabled={pending}>
-          {pending ? "Creating…" : "Sign up"}
+          {pending ? "Signing in…" : "Sign in"}
         </button>
 
         <p className="muted">
-          Already have an account? <Link href="/sign-in">Sign in</Link>
+          No account? <Link href="/sign-up">Sign up</Link>
         </p>
       </form>
     </main>

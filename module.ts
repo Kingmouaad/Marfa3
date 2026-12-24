@@ -1,4 +1,5 @@
 import { module } from "@prisma/composer";
+import { generatedParam } from "@prisma/composer-prisma-cloud";
 import { postgres } from "@prisma/composer-prisma-cloud/orm";
 
 import { appContract } from "./src/prisma/composer.ts";
@@ -14,5 +15,9 @@ export default module("mrfa3", ({ provision }) => {
     { id: "database" },
   );
 
-  provision(app, { deps: { database } });
+  provision(app, {
+    deps: { database },
+    // Generated on first deploy, then stable, so redeploys keep users signed in.
+    input: { authSecret: generatedParam() },
+  });
 });
