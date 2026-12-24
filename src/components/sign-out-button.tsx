@@ -9,14 +9,14 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      className="link"
+      className="danger"
       onClick={async () => {
         await signOut();
         router.push("/");
         router.refresh();
       }}
     >
-      Sign out
+      Log out
     </button>
   );
 }

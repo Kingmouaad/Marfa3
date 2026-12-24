@@ -1,12 +1,11 @@
-import Link from "next/link";
+import { Brand } from "@/components/brand";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="auth">
-      <Link className="brand" href="/">
-        Marfa3
-      </Link>
+      <Brand />
       {children}
+      <div className="water" aria-hidden="true" />
     </main>
   );
 }

@@ -101,6 +101,8 @@ async function publish(cookie: string, files: [string, BlobPart][], name = "x") 
   form.set("writer", "Verify Writer");
   form.set("description", "A book used by the check script.");
   form.set("category", "science");
+  form.set("language", "French");
+  form.set("year", "1905");
   for (const [file, data] of files) form.append("files", new Blob([data]), file);
   const png = Buffer.from("89504e470d0a1a0a00", "hex");
   form.set("cover", new Blob([png]), "cover.png");
@@ -116,7 +118,7 @@ async function verifyBooks(reader: string) {
     (await get(path, cookie)).text();
 
   // Permissions
-  for (const path of ["/tracking", "/comments", "/profile", "/publish"]) {
+  for (const path of ["/tracking", "/comments", "/profile", "/year", "/publish"]) {
     const res = await get(path);
     assert.equal(res.status, 307, `${path} is private`);
     assert.equal(res.headers.get("location"), "/auth/login");
@@ -150,6 +152,12 @@ async function verifyBooks(reader: string) {
   assert.ok(!(await find(`100_ Verify_${run}`)).includes(book), "wildcards are literal");
   assert.ok((await find(run, "&category=science")).includes(book), "category matches");
   assert.ok(!(await find(run, "&category=history")).includes(book), "category excludes");
+  const filter = "&language=French&century=19&category=history&category=science";
+  assert.ok((await find(run, filter)).includes(book), "filters combine");
+  assert.ok(!(await find(run, "&language=Arabic")).includes(book), "language excludes");
+  assert.ok(!(await find(run, "&century=18")).includes(book), "century excludes");
+  assert.ok(!(await find(run, "&stars=4")).includes(book), "unrated books have no stars");
+  assert.equal((await get("/search?category=nope&stars=9&page=-1&sort=x")).status, 200);
 
   // Reading and downloading
   const page = await text(book);
@@ -163,6 +171,10 @@ async function verifyBooks(reader: string) {
   const viewed = await get(`${files[0]}?view=1`, reader);
   assert.match(viewed.headers.get("content-disposition")!, /^inline/);
   assert.ok((await text(`${book}/read`)).includes("<iframe"), "reader shows the file");
+  assert.ok(
+    (await text(`${book}/read?format=txt`)).includes("plain سلام</p>"),
+    "text is typeset in the app",
+  );
   assert.equal((await get(`${book}/read`)).status, 307, "reader needs an account");
   const cover = await get(`/api/covers/${book.slice("/books/".length)}`);
   assert.equal(cover.headers.get("content-type"), "image/png");
@@ -175,21 +187,36 @@ async function verifyBooks(reader: string) {
   await submit(book, 'value="reading"', reader, { state: "half" });
   assert.match(
     await text(book),
-    /<button[^>]*aria-pressed="true"[^>]*>Half read|<button[^>]*value="half"[^>]*aria-pressed="true"/,
+    /<button[^>]*aria-pressed="true"[^>]*>Half read/,
   );
   assert.ok((await text("/trending", "")).includes(book), "book is trending");
   assert.ok((await text("/", "")).includes(book), "book is on the home page");
   assert.ok(!(await text("/tracking", author)).includes(name), "shelves are private");
 
+  // Ratings count without words, and stay out of the feed
+  await submit(book, "Rate 4 of 5", reader, { stars: "4" });
+  assert.ok((await find(run, "&stars=4")).includes(book), "rating is counted");
+  assert.ok((await text("/tracking")).includes("Half read"), "rating keeps the shelf");
+  assert.ok(!(await text("/feed", "")).includes(name), "a bare rating is not in the feed");
+
   // Reviews
   const opinion = `Opinion ${run}`;
-  await submit(book, 'name="body"', reader, { body: opinion });
+  await submit(book, 'name="body"', reader, { stars: "5", body: opinion });
   assert.ok((await text("/feed", "")).includes(opinion), "review is in the feed");
   assert.ok((await text("/comments")).includes(opinion), "review is in my reviews");
   assert.ok(!(await text("/comments", author)).includes(opinion), "my reviews are mine");
-  await submit(book, 'name="body"', reader, { body: `${opinion} edited` });
-  assert.ok((await text("/feed", "")).includes(`${opinion} edited`), "review is edited");
+  assert.ok((await find(run, "&stars=4")).includes("5.0"), "review replaces the rating");
+  await submit(book, 'name="body"', reader, { stars: "2", body: `${opinion} edited`, spoiler: "on" });
+  const feed = await text("/feed", "");
+  assert.ok(feed.includes(`${opinion} edited`), "review is edited");
+  assert.ok(feed.includes("contains spoilers"), "spoilers are marked");
+  assert.ok(!(await find(run, "&stars=4")).includes(book), "rating went down");
   assert.ok(!(await text(book, author)).includes(">Delete<"), "not the author's review");
+
+  // Rating an unshelved book finishes it, and the year counts it
+  await submit(book, "Rate 3 of 5", author, { stars: "3" });
+  assert.ok((await text("/profile?shelf=read", author)).includes(book), "book is finished");
+  assert.ok((await text("/year", author)).includes("Science"), "year counts the category");
 
   // Likes switch on and off
   const reviewLiked = async () =>

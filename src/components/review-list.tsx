@@ -1,48 +1,93 @@
 import Link from "next/link";
 import { deleteReview, toggleReviewLike } from "@/app/actions";
+import { Avatar } from "@/components/avatar";
+import { BookCover } from "@/components/book-cover";
+import { Stars } from "@/components/stars";
 import type { ReviewData } from "@/lib/books";
 
 const date = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
+function ReviewText({ review }: { review: ReviewData }) {
+  const text = <p className="review-text" dir="auto">{review.body}</p>;
+  if (!review.spoiler) return text;
+  return (
+    <details className="spoiler">
+      <summary>This review contains spoilers. Show it</summary>
+      {text}
+    </details>
+  );
+}
+
 export function ReviewList({
   reviews,
-  empty,
   showBook = true,
 }: {
   reviews: ReviewData[];
-  empty: string;
   showBook?: boolean;
 }) {
-  if (!reviews.length) return <p className="empty">{empty}</p>;
   return (
-    <ul className="reviews">
+    <ul className={showBook ? "reviews cards" : "reviews"}>
       {reviews.map((review) => (
-        <li key={review.id} className="card">
-          <p className="review-head">
-            <strong>{review.user?.name}</strong>
-            {showBook && review.book ? (
-              <>
-                {" on "}
-                <Link href={`/books/${review.book.id}`}>{review.book.name}</Link>
-              </>
+        <li key={review.id}>
+          {showBook ? (
+            <Link href={`/books/${review.book.id}`} tabIndex={-1} aria-hidden="true">
+              <BookCover book={review.book} />
+            </Link>
+          ) : null}
+          <article>
+            <header>
+              <Avatar name={review.user!.name} />
+              <div>
+                <strong>{review.user!.name}</strong>
+                <span className="muted small">{date.format(new Date(review.createdAt))}</span>
+              </div>
+              {review.stars ? <Stars value={review.stars} /> : null}
+            </header>
+            {showBook ? (
+              <Link className="review-book" href={`/books/${review.book.id}`} dir="auto">
+                {review.book.name}
+              </Link>
             ) : null}
-            <span className="muted small">
-              {date.format(new Date(review.createdAt))}
-            </span>
-          </p>
-          <p className="prose">{review.body}</p>
-          <div className="row">
-            <form action={toggleReviewLike.bind(null, review.id)}>
-              <button className="quiet" aria-pressed={review.likedByViewer}>
-                Like{review.likes ? ` · ${review.likes}` : ""}
-              </button>
-            </form>
-            {review.mine ? (
-              <form action={deleteReview.bind(null, review.id)}>
-                <button className="link">Delete</button>
+            <ReviewText review={review} />
+            <footer>
+              <form action={toggleReviewLike.bind(null, review.id)}>
+                <button className="like" aria-pressed={review.likedByViewer}>
+                  Like{review.likes ? ` · ${review.likes}` : ""}
+                </button>
               </form>
-            ) : null}
-          </div>
+              {review.mine ? (
+                <form action={deleteReview.bind(null, review.id)}>
+                  <button className="text danger">Delete</button>
+                </form>
+              ) : null}
+            </footer>
+          </article>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Short review cards in one line that scrolls sideways. */
+export function ReviewRow({ reviews }: { reviews: ReviewData[] }) {
+  return (
+    <ul className="scroll-row review-row" tabIndex={0} aria-label="New reviews">
+      {reviews.map((review) => (
+        <li key={review.id}>
+          <Link href={`/books/${review.book.id}`}>
+            <BookCover book={review.book} />
+            <span>
+              <span className="review-row-head">
+                <Avatar name={review.user!.name} />
+                <strong>{review.user!.name}</strong>
+                {review.stars ? <Stars value={review.stars} /> : null}
+              </span>
+              <span className="review-book" dir="auto">{review.book.name}</span>
+              <span className="excerpt" dir="auto">
+                {review.spoiler ? "This review contains spoilers." : review.body}
+              </span>
+            </span>
+          </Link>
         </li>
       ))}
     </ul>

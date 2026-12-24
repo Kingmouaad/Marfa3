@@ -45,9 +45,8 @@ export default function SignUpPage() {
   }
 
   return (
-    <form className="card stack" onSubmit={handleSubmit}>
-        <h1>Create account</h1>
-        <p className="muted">Your shelves, reviews and books in one place.</p>
+    <form className="card" onSubmit={handleSubmit}>
+        <h1>Create your account</h1>
 
         <label>
           Name
@@ -68,16 +67,16 @@ export default function SignUpPage() {
           />
         </label>
 
-        <fieldset>
+        <fieldset className="roles">
           <legend>I am joining as</legend>
-          <label className="check">
+          <label>
             <input name="role" type="radio" value="reader" required />
             <span>
               A reader
               <span className="muted small">Shelve, read and review books</span>
             </span>
           </label>
-          <label className="check">
+          <label>
             <input name="role" type="radio" value="author" />
             <span>
               An author
@@ -90,11 +89,11 @@ export default function SignUpPage() {
         {error ? <p className="error" role="alert">{error}</p> : null}
 
         <button type="submit" disabled={pending}>
-          {pending ? "Creating…" : "Sign up"}
+          {pending ? "Creating…" : "Create account"}
         </button>
 
         <p className="muted">
-          Already have an account? <Link href="/auth/login">Sign in</Link>
+          Already a member? <Link href="/auth/login">Log in</Link>
         </p>
       </form>
   );

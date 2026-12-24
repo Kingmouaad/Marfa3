@@ -125,6 +125,10 @@
               {
                 "name": "half",
                 "value": "half"
+              },
+              {
+                "name": "read",
+                "value": "read"
               }
             ]
           }
@@ -324,6 +328,13 @@
                   "kind": "scalar"
                 }
               },
+              "language": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -342,6 +353,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "year": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               }
@@ -453,6 +471,9 @@
                 "id": {
                   "column": "id"
                 },
+                "language": {
+                  "column": "language"
+                },
                 "name": {
                   "column": "name"
                 },
@@ -461,6 +482,9 @@
                 },
                 "writer": {
                   "column": "writer"
+                },
+                "year": {
+                  "column": "year"
                 }
               },
               "namespaceId": "public",
@@ -703,6 +727,20 @@
                   "kind": "scalar"
                 }
               },
+              "spoiler": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "stars": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "userId": {
                 "nullable": false,
                 "type": {
@@ -773,6 +811,12 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "spoiler": {
+                  "column": "spoiler"
+                },
+                "stars": {
+                  "column": "stars"
                 },
                 "userId": {
                   "column": "userId"
@@ -970,6 +1014,13 @@
                   "kind": "scalar"
                 }
               },
+              "finishedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
               "state": {
                 "nullable": false,
                 "type": {
@@ -1032,6 +1083,9 @@
                 },
                 "bookId": {
                   "column": "bookId"
+                },
+                "finishedAt": {
+                  "column": "finishedAt"
                 },
                 "state": {
                   "column": "state"
@@ -1468,6 +1522,15 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "language": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "English"
+                  },
+                  "nativeType": "text",
+                  "nullable": false
+                },
                 "name": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1482,6 +1545,11 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "year": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -1758,6 +1826,20 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "spoiler": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "stars": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "userId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -2007,8 +2089,8 @@
             "shelf_entry": {
               "checks": [
                 {
-                  "expression": "\"state\" IN ('want', 'reading', 'half')",
-                  "name": "shelf_entry_state_check_a1dfe3a5",
+                  "expression": "\"state\" IN ('want', 'reading', 'half', 'read')",
+                  "name": "shelf_entry_state_check_58722a96",
                   "prefix": "shelf_entry_state_check"
                 }
               ],
@@ -2026,6 +2108,11 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "finishedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "state": {
                   "codecId": "pg/text@1",
@@ -2260,7 +2347,8 @@
               "values": [
                 "want",
                 "reading",
-                "half"
+                "half",
+                "read"
               ]
             }
           }
@@ -2269,7 +2357,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c4f018c8fd7839ac8fef042653409448c8dcb8ac9bb56625547642d789ab7cf1"
+    "storageHash": "8077ed6b9eecaa955e3d45a86ced8df8e2d9ad70bcbb591e74c3a1c204aa30ae"
   },
   "execution": {
     "executionHash": "b7d4fc0e4a798f31ad746cbe256478ce1fb4cec69c35299bc4210508af37736a",
