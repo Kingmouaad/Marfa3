@@ -5,7 +5,7 @@
 Marfa3 lets people organise the books they read, read or download them, and share reviews. There are two actors:
 
 - **Readers** search for books, put them on a shelf (want to read, reading, half read, finished), read them in the app, download them, like, rate and review them.
-- **Authors** can do all of that and also publish books. Each person chooses reader or author when they register, and the choice is final.
+- **Authors** can do all of that and also publish books, and later edit or delete their own. Each person chooses reader or author when they register, and the choice is final.
 
 | Part | Choice |
 |---|---|
@@ -32,9 +32,10 @@ One Next.js process serves both the pages and the auth API. There is no separate
 | `/profile` | Your details, numbers, shelves and latest reviews | signed in |
 | `/year` | Your year: books finished, favourite categories, ratings given | signed in |
 | `/publish` | Upload a book | authors |
+| `/books/[id]/edit` | Change or delete a book | the author who published it |
 | `/auth/login`, `/auth/register` | Sign in, sign up | everyone |
 
-Reads happen in the page through `src/lib/books.ts`. Changes go through the server actions in `src/app/actions.ts`, except uploads, which use `POST /api/books`. Files come from `/api/files/[id]` and covers from `/api/covers/[bookId]`.
+Reads happen in the page through `src/lib/books.ts`. Changes go through the server actions in `src/app/actions.ts`, except uploads, which use `POST /api/books` for a new book and `PATCH /api/books/[id]` for a change. Files come from `/api/files/[id]` and covers from `/api/covers/[bookId]`.
 
 ## How a request flows
 
@@ -121,7 +122,7 @@ The first sketch had one `Shelf` per user holding many books. The reading state 
 
 ### 9. Book files are stored in Postgres
 
-Files sit in their own tables, so listing books never loads them, and they are saved in the same transaction as the book. There is no second service to run or pay for, and a book can never exist without its files. The cost is database size: at 20 MB a file, a free database fills after a few dozen large books. Move the bytes to object storage before then. Only `api/books`, `api/files` and `api/covers` would change.
+Files sit in their own tables, so listing books never loads them, and they are saved in the same transaction as the book. There is no second service to run or pay for, and a book can never exist without its files. The cost is database size: at 20 MB a file, a free database fills after a few dozen large books. Move the bytes to object storage before then. Only `lib/book-form.ts`, `api/files` and `api/covers` would change.
 
 ### 10. Uploads are judged by content
 
@@ -145,7 +146,8 @@ Most uploads have no cover, and grey placeholders made the site look unfinished.
 
 ## Known limits
 
-- Authors cannot edit or delete a published book yet, and nobody moderates uploads or reviews.
+- Nobody moderates uploads or reviews.
+- Browsers keep a cover for a day, so readers can see the old one that long after an author replaces it.
 - The feed shows the newest 50 reviews, without paging. Search shows 20 books a page.
 - Phones often cannot show a PDF inside a page. The reader has an "Open full screen" link for that.
 - Email addresses are not verified, and there is no password reset. Both need an email provider.

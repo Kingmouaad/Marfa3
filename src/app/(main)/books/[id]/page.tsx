@@ -12,7 +12,7 @@ import { ShelfMenu } from "@/components/shelf-menu";
 import { Stars } from "@/components/stars";
 import { Tabs } from "@/components/tabs";
 import { getUser } from "@/lib/auth/guards";
-import { READABLE } from "@/lib/book-files";
+import { fileSize, READABLE } from "@/lib/book-files";
 import { CATEGORIES } from "@/lib/book-schema";
 import { findBooks, getBook, getOwnReview, getReviews, likesBook } from "@/lib/books";
 
@@ -23,11 +23,6 @@ const TABS = { reviews: "Reviews", versions: "Versions", similar: "Similar books
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await getBook((await params).id))?.name };
 }
-
-const fileSize = (bytes: number) =>
-  bytes < 1024 * 1024
-    ? `${Math.ceil(bytes / 1024)} KB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 export default async function BookPage({ params, searchParams }: Props) {
   const { id } = await params;
@@ -60,6 +55,7 @@ export default async function BookPage({ params, searchParams }: Props) {
           <Link className="button" href={`/books/${id}/read`}>Read now</Link>
         ) : null}
         <ShelfMenu book={card} state={card.shelf} />
+        {book.files.length ? (
         <Menu className="download" label="Download">
           {book.files.map((file) => (
             <a key={file.id} href={download(file.id)}>
@@ -67,6 +63,12 @@ export default async function BookPage({ params, searchParams }: Props) {
             </a>
           ))}
         </Menu>
+        ) : (
+          <p className="muted small">Not available to read here yet.</p>
+        )}
+        {book.publisherId === user?.id ? (
+          <Link className="button secondary" href={`/books/${id}/edit`}>Edit book</Link>
+        ) : null}
       </div>
 
       <div className="detail-main">
@@ -126,7 +128,12 @@ export default async function BookPage({ params, searchParams }: Props) {
           </span>
         </div>
 
-        <p className="description" dir="auto">{book.description}</p>
+        <p
+          className={/^\P{L}*\p{Script=Latin}/u.test(book.description) ? "description latin" : "description"}
+          dir="auto"
+        >
+          {book.description}
+        </p>
 
         <Tabs name="tab" tabs={TABS} current={current} />
         {current === "reviews" ? (
@@ -136,7 +143,10 @@ export default async function BookPage({ params, searchParams }: Props) {
             <Empty title="No reviews yet">Be the first to share what you thought.</Empty>
           )
         ) : null}
-        {current === "versions" ? (
+        {current === "versions" && !book.files.length ? (
+          <Empty title="No files yet">This book is listed, but nobody has added a file for it.</Empty>
+        ) : null}
+        {current === "versions" && book.files.length ? (
           <ul className="versions">
             {book.files.map((file) => (
               <li key={file.id}>

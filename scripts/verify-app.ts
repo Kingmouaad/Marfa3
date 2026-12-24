@@ -49,6 +49,7 @@ await bootstrapService(
 const run = randomUUID();
 const email = `verify-${run}@example.com`;
 const authorEmail = `verify-author-${run}@example.com`;
+const otherEmail = `verify-other-${run}@example.com`;
 const password = "correct horse battery staple";
 
 const get = (path: string, cookie = "") =>
@@ -95,7 +96,14 @@ async function submit(
   return res;
 }
 
-async function publish(cookie: string, files: [string, BlobPart][], name = "x") {
+/** Publishes a book, or changes `book` when given. */
+async function publish(
+  cookie: string,
+  files: [string, BlobPart][],
+  name = "x",
+  book = "",
+  extra: Record<string, string> = {},
+) {
   const form = new FormData();
   form.set("name", name);
   form.set("writer", "Verify Writer");
@@ -105,9 +113,10 @@ async function publish(cookie: string, files: [string, BlobPart][], name = "x") 
   form.set("year", "1905");
   for (const [file, data] of files) form.append("files", new Blob([data]), file);
   const png = Buffer.from("89504e470d0a1a0a00", "hex");
-  form.set("cover", new Blob([png]), "cover.png");
-  return fetch(`${origin}/api/books`, {
-    method: "POST",
+  if (!book) form.set("cover", new Blob([png]), "cover.png");
+  for (const [key, value] of Object.entries(extra)) form.set(key, value);
+  return fetch(`${origin}/api${book || "/books"}`, {
+    method: book ? "PATCH" : "POST",
     headers: { origin, cookie },
     body: form,
   });
@@ -179,6 +188,29 @@ async function verifyBooks(reader: string) {
   const cover = await get(`/api/covers/${book.slice("/books/".length)}`);
   assert.equal(cover.headers.get("content-type"), "image/png");
 
+  // Editing: only by the author who published it
+  const other = cookieOf(
+    await post("/sign-up/email", { name: "Other Author", email: otherEmail, password, isAuthor: true }),
+  );
+  assert.equal((await publish("", [], name, book)).status, 401);
+  assert.equal((await publish(reader, [], name, book)).status, 403);
+  assert.equal((await publish(other, [], "Stolen", book)).status, 404);
+  assert.equal((await get(`${book}/edit`, other)).status, 404, "edit page is private");
+  assert.ok(!(await text(book, other)).includes(`${book}/edit`), "no edit link for others");
+  assert.ok((await text(book, author)).includes(`${book}/edit`), "edit link for the author");
+  assert.equal((await publish(author, [], "", book)).status, 400, "edits are validated");
+  const edited = { description: "Edited words.", year: "" };
+  assert.equal((await publish(author, [], name, book, edited)).status, 200, "book is edited");
+  const after = await text(book);
+  assert.ok(after.includes("Edited words.") && !after.includes("1905"), "details changed");
+  assert.equal(new Set(after.match(/\/api\/files\/[\w-]+/g)).size, 2, "files are kept");
+  const swap = await publish(author, [["b.txt", "second edition"]], name, book, { remove: "pdf", removeCover: "on" });
+  assert.equal(swap.status, 200);
+  assert.ok((await text(`${book}/read`)).includes("second edition</p>"), "file is replaced");
+  assert.ok(!(await text(`${book}?tab=versions`)).includes("PDF</strong>"), "version is removed");
+  assert.equal((await get(`/api/covers/${book.slice("/books/".length)}`)).status, 404, "cover is removed");
+  assert.equal((await publish(author, [], name, book, { remove: "txt" })).status, 400, "one file stays");
+
   // Shelves
   const signedOut = await submit(book, 'value="reading"', "", { state: "reading" });
   assert.equal(signedOut.headers.get("location"), "/auth/login");
@@ -231,6 +263,12 @@ async function verifyBooks(reader: string) {
   assert.ok(!(await text("/feed", "")).includes(opinion), "review is deleted");
   await submit(book, 'value="remove"', reader, { state: "remove" });
   assert.ok(!(await text("/tracking")).includes(name), "book is removed");
+
+  // Deleting takes everything with it
+  await submit(book, 'value="reading"', reader, { state: "reading" });
+  await submit(`${book}/edit`, "Delete for good", author);
+  assert.equal((await get(book)).status, 404, "book is deleted");
+  assert.ok(!(await text("/tracking")).includes(name), "and leaves the shelves");
 
   // The choice made at registration is final
   await post("/update-user", { isAuthor: true }, reader);
@@ -287,7 +325,7 @@ try {
 } finally {
   const db = postgres<Contract>({ contractJson, url });
   await db.orm.public.User.where((u) =>
-    u.email.in([email, authorEmail]),
+    u.email.in([email, authorEmail, otherEmail]),
   ).deleteAndCount();
 }
 // The booted server has no close(); exiting stops it.

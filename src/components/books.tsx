@@ -30,12 +30,18 @@ export function BookCard({ book }: { book: BookCardData }) {
   );
 }
 
-export function BookGrid({ books, ranked }: { books: BookCardData[]; ranked?: boolean }) {
+/** `manage` adds an edit link under each book, for the author who published them. */
+export function BookGrid({ books, ranked, manage }: { books: BookCardData[]; ranked?: boolean; manage?: boolean }) {
   return (
     <ol className={ranked ? "grid ranked" : "grid"}>
       {books.map((book) => (
         <li key={book.id}>
           <BookCard book={book} />
+          {manage ? (
+            <Link className="manage" href={`/books/${book.id}/edit`} aria-label={`Edit ${book.name}`}>
+              Edit
+            </Link>
+          ) : null}
         </li>
       ))}
     </ol>
