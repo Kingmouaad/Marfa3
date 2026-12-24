@@ -5,6 +5,7 @@
   "packageManager": "npm@11.6.0",
   "type": "module",
   "scripts": {
+    "app:verify": "tsx scripts/verify-app.ts",
     "auth:verify": "tsx scripts/verify-auth-adapter.ts",
     "build": "next build",
     "composer:deploy": "prisma deploy module.ts",
@@ -30,13 +31,13 @@
     "@prisma/composer-prisma-cloud": "0.24.0",
     "@prisma/orm-postgres": "8.0.0-rc.12",
     "alchemy": "2.0.0-beta.78",
-    "better-auth": "^1.7.7",
+    "better-auth": "^1.7.32",
     "dotenv": "^18.0.5",
-    "next": "16.1.6",
+    "next": "16.5.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "temporal-polyfill": "^1.0.4",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@prisma/dev": "0.25.2",
@@ -44,7 +45,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.5.3",
     "prisma": "8.0.0-rc.18",
     "tsx": "^4.7.1",
     "typescript": "^5.9.3"
