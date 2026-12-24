@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { signOut } from "@/lib/auth-client";
+import { signOut } from "@/lib/auth/client";
 
 export function SignOutButton() {
   const router = useRouter();
@@ -9,9 +9,10 @@ export function SignOutButton() {
   return (
     <button
       type="button"
+      className="link"
       onClick={async () => {
         await signOut();
-        router.push("/sign-in");
+        router.push("/");
         router.refresh();
       }}
     >

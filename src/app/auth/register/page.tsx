@@ -3,10 +3,10 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "@/lib/auth-client";
-import { signInSchema } from "@/lib/auth-schema";
+import { signUp } from "@/lib/auth/client";
+import { signUpSchema } from "@/lib/auth/schema";
 
-export default function SignInPage() {
+export default function SignUpPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -17,7 +17,8 @@ export default function SignInPage() {
     setPending(true);
 
     const formData = new FormData(event.currentTarget);
-    const parsed = signInSchema.safeParse({
+    const parsed = signUpSchema.safeParse({
+      name: formData.get("name"),
       email: formData.get("email"),
       password: formData.get("password"),
     });
@@ -28,23 +29,30 @@ export default function SignInPage() {
       return;
     }
 
-    const result = await signIn.email(parsed.data);
+    const result = await signUp.email({
+      ...parsed.data,
+      isAuthor: formData.has("isAuthor"),
+    });
     setPending(false);
 
     if (result.error) {
-      setError(result.error.message ?? "Sign in failed");
+      setError(result.error.message ?? "Sign up failed");
       return;
     }
 
     router.push("/dashboard");
+    router.refresh();
   }
 
   return (
-    <main className="auth-shell">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <h1>Sign in</h1>
-        <p className="muted">Welcome back.</p>
+    <form className="card stack" onSubmit={handleSubmit}>
+        <h1>Create account</h1>
+        <p className="muted">Your shelves, reviews and books in one place.</p>
 
+        <label>
+          Name
+          <input name="name" type="text" autoComplete="name" required />
+        </label>
         <label>
           Email
           <input name="email" type="email" autoComplete="email" required />
@@ -54,21 +62,26 @@ export default function SignInPage() {
           <input
             name="password"
             type="password"
-            autoComplete="current-password"
+            autoComplete="new-password"
+            minLength={8}
             required
           />
         </label>
 
-        {error ? <p className="error">{error}</p> : null}
+        <label className="check">
+          <input name="isAuthor" type="checkbox" />
+          I am an author and want to publish books
+        </label>
+
+        {error ? <p className="error" role="alert">{error}</p> : null}
 
         <button type="submit" disabled={pending}>
-          {pending ? "Signing in…" : "Sign in"}
+          {pending ? "Creating…" : "Sign up"}
         </button>
 
         <p className="muted">
-          No account? <Link href="/sign-up">Sign up</Link>
+          Already have an account? <Link href="/auth/login">Sign in</Link>
         </p>
       </form>
-    </main>
   );
 }

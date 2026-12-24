@@ -1,0 +1,1331 @@
+[
+  {
+    "id": "table.book",
+    "label": "Create table \"book\"",
+    "summary": "Creates table \"book\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "book"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"book\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"book\"",
+        "sql": "CREATE TABLE \"public\".\"book\" (\n  \"category\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"publisherId\" text NOT NULL,\n  \"writer\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"book_category_check_56b5d9d1\" CHECK (\"category\" IN ('fiction', 'history', 'science', 'technology', 'philosophy', 'religion', 'biography', 'children', 'other'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"book\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.book_cover",
+    "label": "Create table \"book_cover\"",
+    "summary": "Creates table \"book_cover\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "book_cover"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"book_cover\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_cover\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"book_cover\"",
+        "sql": "CREATE TABLE \"public\".\"book_cover\" (\n  \"bookId\" text NOT NULL,\n  \"contentType\" text NOT NULL,\n  \"data\" bytea NOT NULL,\n  PRIMARY KEY (\"bookId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"book_cover\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_cover\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.book_file",
+    "label": "Create table \"book_file\"",
+    "summary": "Creates table \"book_file\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "book_file"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"book_file\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_file\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"book_file\"",
+        "sql": "CREATE TABLE \"public\".\"book_file\" (\n  \"bookId\" text NOT NULL,\n  \"data\" bytea NOT NULL,\n  \"format\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"size\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"book_file_format_check_73560a08\" CHECK (\"format\" IN ('pdf', 'epub', 'txt'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"book_file\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_file\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.book_like",
+    "label": "Create table \"book_like\"",
+    "summary": "Creates table \"book_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "book_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"book_like\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_like\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"book_like\"",
+        "sql": "CREATE TABLE \"public\".\"book_like\" (\n  \"bookId\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"userId\", \"bookId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"book_like\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_like\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.review",
+    "label": "Create table \"review\"",
+    "summary": "Creates table \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"review\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"review\"",
+        "sql": "CREATE TABLE \"public\".\"review\" (\n  \"body\" text NOT NULL,\n  \"bookId\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"review\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.review_like",
+    "label": "Create table \"review_like\"",
+    "summary": "Creates table \"review_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "review_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"review_like\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_like\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"review_like\"",
+        "sql": "CREATE TABLE \"public\".\"review_like\" (\n  \"reviewId\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"userId\", \"reviewId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"review_like\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_like\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.shelf_entry",
+    "label": "Create table \"shelf_entry\"",
+    "summary": "Creates table \"shelf_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "shelf_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"shelf_entry\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"shelf_entry\"",
+        "sql": "CREATE TABLE \"public\".\"shelf_entry\" (\n  \"addedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"bookId\" text NOT NULL,\n  \"state\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"userId\", \"bookId\"),\n  CONSTRAINT \"shelf_entry_state_check_a1dfe3a5\" CHECK (\"state\" IN ('want', 'reading', 'half'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"shelf_entry\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.user.isAuthor",
+    "label": "Add column \"isAuthor\" to \"user\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isAuthor",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isAuthor\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "isAuthor"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"isAuthor\"",
+        "sql": "ALTER TABLE \"public\".\"user\" ADD COLUMN \"isAuthor\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isAuthor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "user",
+          "isAuthor"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.book_file.book_file_bookId_format_key",
+    "label": "Add unique constraint on \"book_file\" (bookId, format)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "book_file_bookId_format_key",
+        "table": "book_file"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"book_file_bookId_format_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_file_bookId_format_key",
+          "public",
+          "\"public\".\"book_file\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"book_file_bookId_format_key\"",
+        "sql": "ALTER TABLE \"public\".\"book_file\" ADD CONSTRAINT \"book_file_bookId_format_key\" UNIQUE (\"bookId\", \"format\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"book_file_bookId_format_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_file_bookId_format_key",
+          "public",
+          "\"public\".\"book_file\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.review.review_userId_bookId_key",
+    "label": "Add unique constraint on \"review\" (userId, bookId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "review_userId_bookId_key",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"review_userId_bookId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_userId_bookId_key",
+          "public",
+          "\"public\".\"review\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"review_userId_bookId_key\"",
+        "sql": "ALTER TABLE \"public\".\"review\" ADD CONSTRAINT \"review_userId_bookId_key\" UNIQUE (\"userId\", \"bookId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"review_userId_bookId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_userId_bookId_key",
+          "public",
+          "\"public\".\"review\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.book.book_category_idx_f2600f8e",
+    "label": "Create index \"book_category_idx_f2600f8e\" on \"book\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "book_category_idx_f2600f8e",
+        "table": "book"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"book_category_idx_f2600f8e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_category_idx_f2600f8e\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"book_category_idx_f2600f8e\"",
+        "sql": "CREATE INDEX \"book_category_idx_f2600f8e\" ON \"public\".\"book\" (\"category\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"book_category_idx_f2600f8e\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_category_idx_f2600f8e\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.book.book_publisherId_idx_a4aba5a9",
+    "label": "Create index \"book_publisherId_idx_a4aba5a9\" on \"book\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "book_publisherId_idx_a4aba5a9",
+        "table": "book"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"book_publisherId_idx_a4aba5a9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_publisherId_idx_a4aba5a9\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"book_publisherId_idx_a4aba5a9\"",
+        "sql": "CREATE INDEX \"book_publisherId_idx_a4aba5a9\" ON \"public\".\"book\" (\"publisherId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"book_publisherId_idx_a4aba5a9\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_publisherId_idx_a4aba5a9\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.book_file.book_file_bookId_idx_3eec38a3",
+    "label": "Create index \"book_file_bookId_idx_3eec38a3\" on \"book_file\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "book_file_bookId_idx_3eec38a3",
+        "table": "book_file"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"book_file_bookId_idx_3eec38a3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_file_bookId_idx_3eec38a3\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"book_file_bookId_idx_3eec38a3\"",
+        "sql": "CREATE INDEX \"book_file_bookId_idx_3eec38a3\" ON \"public\".\"book_file\" (\"bookId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"book_file_bookId_idx_3eec38a3\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_file_bookId_idx_3eec38a3\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.book_like.book_like_bookId_idx_3eec38a3",
+    "label": "Create index \"book_like_bookId_idx_3eec38a3\" on \"book_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "book_like_bookId_idx_3eec38a3",
+        "table": "book_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"book_like_bookId_idx_3eec38a3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_like_bookId_idx_3eec38a3\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"book_like_bookId_idx_3eec38a3\"",
+        "sql": "CREATE INDEX \"book_like_bookId_idx_3eec38a3\" ON \"public\".\"book_like\" (\"bookId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"book_like_bookId_idx_3eec38a3\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_like_bookId_idx_3eec38a3\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.book_like.book_like_userId_idx_a489d58a",
+    "label": "Create index \"book_like_userId_idx_a489d58a\" on \"book_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "book_like_userId_idx_a489d58a",
+        "table": "book_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"book_like_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_like_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"book_like_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"book_like_userId_idx_a489d58a\" ON \"public\".\"book_like\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"book_like_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"book_like_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.review.review_bookId_idx_3eec38a3",
+    "label": "Create index \"review_bookId_idx_3eec38a3\" on \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "review_bookId_idx_3eec38a3",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"review_bookId_idx_3eec38a3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_bookId_idx_3eec38a3\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"review_bookId_idx_3eec38a3\"",
+        "sql": "CREATE INDEX \"review_bookId_idx_3eec38a3\" ON \"public\".\"review\" (\"bookId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"review_bookId_idx_3eec38a3\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_bookId_idx_3eec38a3\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.review.review_createdAt_idx_9575dbd7",
+    "label": "Create index \"review_createdAt_idx_9575dbd7\" on \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "review_createdAt_idx_9575dbd7",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"review_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"review_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"review_createdAt_idx_9575dbd7\" ON \"public\".\"review\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"review_createdAt_idx_9575dbd7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.review.review_userId_idx_a489d58a",
+    "label": "Create index \"review_userId_idx_a489d58a\" on \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "review_userId_idx_a489d58a",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"review_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"review_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"review_userId_idx_a489d58a\" ON \"public\".\"review\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"review_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.review_like.review_like_reviewId_idx_2f51da17",
+    "label": "Create index \"review_like_reviewId_idx_2f51da17\" on \"review_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "review_like_reviewId_idx_2f51da17",
+        "table": "review_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"review_like_reviewId_idx_2f51da17\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_like_reviewId_idx_2f51da17\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"review_like_reviewId_idx_2f51da17\"",
+        "sql": "CREATE INDEX \"review_like_reviewId_idx_2f51da17\" ON \"public\".\"review_like\" (\"reviewId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"review_like_reviewId_idx_2f51da17\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_like_reviewId_idx_2f51da17\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.review_like.review_like_userId_idx_a489d58a",
+    "label": "Create index \"review_like_userId_idx_a489d58a\" on \"review_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "review_like_userId_idx_a489d58a",
+        "table": "review_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"review_like_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_like_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"review_like_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"review_like_userId_idx_a489d58a\" ON \"public\".\"review_like\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"review_like_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"review_like_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.shelf_entry.shelf_entry_bookId_idx_3eec38a3",
+    "label": "Create index \"shelf_entry_bookId_idx_3eec38a3\" on \"shelf_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "shelf_entry_bookId_idx_3eec38a3",
+        "table": "shelf_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"shelf_entry_bookId_idx_3eec38a3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"shelf_entry_bookId_idx_3eec38a3\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"shelf_entry_bookId_idx_3eec38a3\"",
+        "sql": "CREATE INDEX \"shelf_entry_bookId_idx_3eec38a3\" ON \"public\".\"shelf_entry\" (\"bookId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"shelf_entry_bookId_idx_3eec38a3\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"shelf_entry_bookId_idx_3eec38a3\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.shelf_entry.shelf_entry_userId_idx_a489d58a",
+    "label": "Create index \"shelf_entry_userId_idx_a489d58a\" on \"shelf_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "shelf_entry_userId_idx_a489d58a",
+        "table": "shelf_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"shelf_entry_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"shelf_entry_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"shelf_entry_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"shelf_entry_userId_idx_a489d58a\" ON \"public\".\"shelf_entry\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"shelf_entry_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"shelf_entry_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.book.book_publisherId_fkey",
+    "label": "Add foreign key \"book_publisherId_fkey\" on \"book\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "book_publisherId_fkey",
+        "table": "book"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"book_publisherId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_publisherId_fkey",
+          "public",
+          "\"public\".\"book\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"book_publisherId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"book\"\nADD CONSTRAINT \"book_publisherId_fkey\"\nFOREIGN KEY (\"publisherId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"book_publisherId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_publisherId_fkey",
+          "public",
+          "\"public\".\"book\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.book_cover.book_cover_bookId_fkey",
+    "label": "Add foreign key \"book_cover_bookId_fkey\" on \"book_cover\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "book_cover_bookId_fkey",
+        "table": "book_cover"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"book_cover_bookId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_cover_bookId_fkey",
+          "public",
+          "\"public\".\"book_cover\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"book_cover_bookId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"book_cover\"\nADD CONSTRAINT \"book_cover_bookId_fkey\"\nFOREIGN KEY (\"bookId\")\nREFERENCES \"public\".\"book\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"book_cover_bookId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_cover_bookId_fkey",
+          "public",
+          "\"public\".\"book_cover\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.book_file.book_file_bookId_fkey",
+    "label": "Add foreign key \"book_file_bookId_fkey\" on \"book_file\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "book_file_bookId_fkey",
+        "table": "book_file"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"book_file_bookId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_file_bookId_fkey",
+          "public",
+          "\"public\".\"book_file\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"book_file_bookId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"book_file\"\nADD CONSTRAINT \"book_file_bookId_fkey\"\nFOREIGN KEY (\"bookId\")\nREFERENCES \"public\".\"book\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"book_file_bookId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_file_bookId_fkey",
+          "public",
+          "\"public\".\"book_file\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.book_like.book_like_userId_fkey",
+    "label": "Add foreign key \"book_like_userId_fkey\" on \"book_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "book_like_userId_fkey",
+        "table": "book_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"book_like_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_like_userId_fkey",
+          "public",
+          "\"public\".\"book_like\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"book_like_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"book_like\"\nADD CONSTRAINT \"book_like_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"book_like_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_like_userId_fkey",
+          "public",
+          "\"public\".\"book_like\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.book_like.book_like_bookId_fkey",
+    "label": "Add foreign key \"book_like_bookId_fkey\" on \"book_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "book_like_bookId_fkey",
+        "table": "book_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"book_like_bookId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_like_bookId_fkey",
+          "public",
+          "\"public\".\"book_like\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"book_like_bookId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"book_like\"\nADD CONSTRAINT \"book_like_bookId_fkey\"\nFOREIGN KEY (\"bookId\")\nREFERENCES \"public\".\"book\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"book_like_bookId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "book_like_bookId_fkey",
+          "public",
+          "\"public\".\"book_like\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.review.review_userId_fkey",
+    "label": "Add foreign key \"review_userId_fkey\" on \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "review_userId_fkey",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"review_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_userId_fkey",
+          "public",
+          "\"public\".\"review\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"review_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"review\"\nADD CONSTRAINT \"review_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"review_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_userId_fkey",
+          "public",
+          "\"public\".\"review\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.review.review_bookId_fkey",
+    "label": "Add foreign key \"review_bookId_fkey\" on \"review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "review_bookId_fkey",
+        "table": "review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"review_bookId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_bookId_fkey",
+          "public",
+          "\"public\".\"review\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"review_bookId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"review\"\nADD CONSTRAINT \"review_bookId_fkey\"\nFOREIGN KEY (\"bookId\")\nREFERENCES \"public\".\"book\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"review_bookId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_bookId_fkey",
+          "public",
+          "\"public\".\"review\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.review_like.review_like_userId_fkey",
+    "label": "Add foreign key \"review_like_userId_fkey\" on \"review_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "review_like_userId_fkey",
+        "table": "review_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"review_like_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_like_userId_fkey",
+          "public",
+          "\"public\".\"review_like\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"review_like_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"review_like\"\nADD CONSTRAINT \"review_like_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"review_like_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_like_userId_fkey",
+          "public",
+          "\"public\".\"review_like\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.review_like.review_like_reviewId_fkey",
+    "label": "Add foreign key \"review_like_reviewId_fkey\" on \"review_like\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "review_like_reviewId_fkey",
+        "table": "review_like"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"review_like_reviewId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_like_reviewId_fkey",
+          "public",
+          "\"public\".\"review_like\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"review_like_reviewId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"review_like\"\nADD CONSTRAINT \"review_like_reviewId_fkey\"\nFOREIGN KEY (\"reviewId\")\nREFERENCES \"public\".\"review\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"review_like_reviewId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_like_reviewId_fkey",
+          "public",
+          "\"public\".\"review_like\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.shelf_entry.shelf_entry_userId_fkey",
+    "label": "Add foreign key \"shelf_entry_userId_fkey\" on \"shelf_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "shelf_entry_userId_fkey",
+        "table": "shelf_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"shelf_entry_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "shelf_entry_userId_fkey",
+          "public",
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"shelf_entry_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"shelf_entry\"\nADD CONSTRAINT \"shelf_entry_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"shelf_entry_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "shelf_entry_userId_fkey",
+          "public",
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.shelf_entry.shelf_entry_bookId_fkey",
+    "label": "Add foreign key \"shelf_entry_bookId_fkey\" on \"shelf_entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "shelf_entry_bookId_fkey",
+        "table": "shelf_entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"shelf_entry_bookId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "shelf_entry_bookId_fkey",
+          "public",
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"shelf_entry_bookId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"shelf_entry\"\nADD CONSTRAINT \"shelf_entry_bookId_fkey\"\nFOREIGN KEY (\"bookId\")\nREFERENCES \"public\".\"book\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"shelf_entry_bookId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "shelf_entry_bookId_fkey",
+          "public",
+          "\"public\".\"shelf_entry\""
+        ]
+      }
+    ]
+  }
+]
