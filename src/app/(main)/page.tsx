@@ -1,15 +1,14 @@
 import Form from "next/form";
 import Link from "next/link";
-import { BookGrid, BookRow, Quay } from "@/components/books";
+import { BookGrid, BookRow, CategoryCards, Quay } from "@/components/books";
 import { ReviewRow } from "@/components/review-list";
 import { getUser } from "@/lib/auth/guards";
-import { CATEGORIES } from "@/lib/book-schema";
 import { categoryCounts, findBooks, getReviews, getShelf } from "@/lib/books";
 
 export default async function HomePage() {
   const user = await getUser();
   const viewerId = user?.id;
-  const [trending, popular, newest, reviews, counts, shelf, picks] = await Promise.all([
+  const [trending, popular, newest, reviews, counts, shelf, picks, byCategory] = await Promise.all([
     findBooks({ viewerId, sort: "popular", shelvedInDays: 7, limit: 12 }),
     findBooks({ viewerId, sort: "rating", minStars: 1, limit: 12 }),
     findBooks({ viewerId, limit: 18 }),
@@ -17,6 +16,8 @@ export default async function HomePage() {
     categoryCounts(),
     user ? getShelf(user.id) : [],
     findBooks({ viewerId, shelf: "new", sort: "popular", limit: 5 }),
+    // ponytail: picks category covers from the 200 most shelved; query per category if some go missing
+    findBooks({ sort: "popular", limit: 200 }),
   ]);
 
   return (
@@ -40,7 +41,7 @@ export default async function HomePage() {
           />
         </Form>
       </section>
-      {newest.length ? <Quay books={newest} /> : null}
+      {newest.length ? <Quay books={newest.slice(0, 9)} /> : null}
 
       {user ? null : (
         <aside className="invite">
@@ -74,15 +75,7 @@ export default async function HomePage() {
 
       <section>
         <h2>Browse by category</h2>
-        <ul className="categories">
-          {Object.entries(CATEGORIES).filter(([value]) => counts[value]).map(([value, label]) => (
-            <li key={value}>
-              <Link href={`/search?category=${value}`}>
-                {label} <span>{counts[value]}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <CategoryCards counts={counts} books={byCategory} />
       </section>
 
       {popular.length ? (
