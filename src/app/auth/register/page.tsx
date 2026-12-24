@@ -29,7 +29,10 @@ export default function SignUpPage() {
       return;
     }
 
-    const result = await signUp.email(parsed.data);
+    const result = await signUp.email({
+      ...parsed.data,
+      isAuthor: formData.has("isAuthor"),
+    });
     setPending(false);
 
     if (result.error) {
@@ -38,13 +41,13 @@ export default function SignUpPage() {
     }
 
     router.push("/dashboard");
+    router.refresh();
   }
 
   return (
-    <main className="auth-shell">
-      <form className="auth-card" onSubmit={handleSubmit}>
+    <form className="card stack" onSubmit={handleSubmit}>
         <h1>Create account</h1>
-        <p className="muted">Sign up with email and password.</p>
+        <p className="muted">Your shelves, reviews and books in one place.</p>
 
         <label>
           Name
@@ -65,16 +68,20 @@ export default function SignUpPage() {
           />
         </label>
 
-        {error ? <p className="error">{error}</p> : null}
+        <label className="check">
+          <input name="isAuthor" type="checkbox" />
+          I am an author and want to publish books
+        </label>
+
+        {error ? <p className="error" role="alert">{error}</p> : null}
 
         <button type="submit" disabled={pending}>
           {pending ? "Creating…" : "Sign up"}
         </button>
 
         <p className="muted">
-          Already have an account? <Link href="/sign-in">Sign in</Link>
+          Already have an account? <Link href="/auth/login">Sign in</Link>
         </p>
       </form>
-    </main>
   );
 }

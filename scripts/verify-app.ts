@@ -1,6 +1,6 @@
 /**
- * Boots the production build the way Composer does and walks the login flow
- * over HTTP. BETTER_AUTH_* and DATABASE_URL are blanked for the app, so this
+ * Boots the production build the way Composer does and walks the login, shelf,
+ * review and publishing flows over HTTP. BETTER_AUTH_* and DATABASE_URL are blanked for the app, so this
  * fails if the secret, public URL or database stop arriving through service.ts.
  *
  *   npm run build
@@ -45,7 +45,9 @@ await bootstrapService(
   },
 );
 
-const email = `verify-${randomUUID()}@example.com`;
+const run = randomUUID();
+const email = `verify-${run}@example.com`;
+const authorEmail = `verify-author-${run}@example.com`;
 const password = "correct horse battery staple";
 
 const get = (path: string, cookie = "") =>
@@ -59,11 +61,159 @@ const post = (path: string, body: object, cookie = "", from = origin) =>
 const cookieOf = (res: Response) =>
   res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
 
+/** Submits a server-rendered form the way a browser without JavaScript would. */
+async function submit(
+  path: string,
+  marker: string,
+  cookie: string,
+  fields: Record<string, string> = {},
+) {
+  const html = await (await get(path, cookie)).text();
+  const form = html
+    .split("<form")
+    .slice(1)
+    .map((part) => part.slice(0, part.indexOf("</form>")))
+    .find((part) => part.includes(marker));
+  assert.ok(form, `${path} has a form containing "${marker}"`);
+  const body = new FormData();
+  for (const [input] of form.matchAll(/<input[^>]*type="hidden"[^>]*>/g)) {
+    const attr = (name: string) =>
+      (input.match(new RegExp(` ${name}="([^"]*)"`))?.[1] ?? "")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&amp;", "&");
+    body.append(attr("name"), attr("value"));
+  }
+  for (const [name, value] of Object.entries(fields)) body.append(name, value);
+  const res = await fetch(origin + path, {
+    method: "POST",
+    headers: { origin, cookie },
+    body,
+    redirect: "manual",
+  });
+  assert.ok(res.status < 400, `${path} "${marker}" answered ${res.status}`);
+  return res;
+}
+
+async function publish(cookie: string, files: [string, BlobPart][], name = "x") {
+  const form = new FormData();
+  form.set("name", name);
+  form.set("writer", "Verify Writer");
+  form.set("description", "A book used by the check script.");
+  form.set("category", "science");
+  for (const [file, data] of files) form.append("files", new Blob([data]), file);
+  const png = Buffer.from("89504e470d0a1a0a00", "hex");
+  form.set("cover", new Blob([png]), "cover.png");
+  return fetch(`${origin}/api/books`, {
+    method: "POST",
+    headers: { origin, cookie },
+    body: form,
+  });
+}
+
+async function verifyBooks(reader: string) {
+  const text = async (path: string, cookie = reader) =>
+    (await get(path, cookie)).text();
+
+  // Permissions
+  for (const path of ["/tracking", "/comments", "/profile", "/publish"]) {
+    const res = await get(path);
+    assert.equal(res.status, 307, `${path} is private`);
+    assert.equal(res.headers.get("location"), "/auth/login");
+  }
+  const pdf = "%PDF-1.4 verify";
+  assert.equal((await get("/publish", reader)).headers.get("location"), "/profile");
+  assert.equal((await publish("", [["a.pdf", pdf]])).status, 401);
+  assert.equal((await publish(reader, [["a.pdf", pdf]])).status, 403);
+
+  // Publishing
+  const signUp = await post("/sign-up/email", {
+    name: "Verify Author",
+    email: authorEmail,
+    password,
+    isAuthor: true,
+  });
+  const author = cookieOf(signUp);
+  assert.equal((await get("/publish", author)).status, 200, "author can publish");
+  const fake = Buffer.from([0x4d, 0x5a, 0x00, 0x01]);
+  assert.equal((await publish(author, [["virus.pdf", fake]])).status, 400);
+  assert.equal((await publish(author, [])).status, 400);
+  const name = `100% Verify_${run}`;
+  const created = await publish(author, [["a.pdf", pdf], ["a.txt", "plain سلام"]], name);
+  assert.equal(created.status, 201, "book is published");
+  const book = `/books/${(await created.json()).id}`;
+
+  // Search: by name, any case, with % and _ taken literally
+  const find = (q: string, more = "") =>
+    text(`/search?q=${encodeURIComponent(q)}${more}`, "");
+  assert.ok((await find(`100% VERIFY_${run}`)).includes(book), "search ignores case");
+  assert.ok(!(await find(`100_ Verify_${run}`)).includes(book), "wildcards are literal");
+  assert.ok((await find(run, "&category=science")).includes(book), "category matches");
+  assert.ok(!(await find(run, "&category=history")).includes(book), "category excludes");
+
+  // Reading and downloading
+  const page = await text(book);
+  const files = [...new Set(page.match(/\/api\/files\/[\w-]+/g))];
+  assert.equal(files.length, 2, "both versions are offered");
+  assert.equal((await get(files[0]!)).status, 401, "files need an account");
+  const bodies = await Promise.all(files.map((f) => text(f)));
+  assert.deepEqual(bodies.sort(), [pdf, "plain سلام"]);
+  const saved = await get(files[0]!, reader);
+  assert.match(saved.headers.get("content-disposition")!, /^attachment/);
+  const viewed = await get(`${files[0]}?view=1`, reader);
+  assert.match(viewed.headers.get("content-disposition")!, /^inline/);
+  assert.ok((await text(`${book}/read`)).includes("<iframe"), "reader shows the file");
+  assert.equal((await get(`${book}/read`)).status, 307, "reader needs an account");
+  const cover = await get(`/api/covers/${book.slice("/books/".length)}`);
+  assert.equal(cover.headers.get("content-type"), "image/png");
+
+  // Shelves
+  const signedOut = await submit(book, 'value="reading"', "", { state: "reading" });
+  assert.equal(signedOut.headers.get("location"), "/auth/login");
+  await submit(book, 'value="reading"', reader, { state: "reading" });
+  assert.ok((await text("/tracking")).includes(name), "book is shelved");
+  await submit(book, 'value="reading"', reader, { state: "half" });
+  assert.match(
+    await text(book),
+    /<button[^>]*aria-pressed="true"[^>]*>Half read|<button[^>]*value="half"[^>]*aria-pressed="true"/,
+  );
+  assert.ok((await text("/trending", "")).includes(book), "book is trending");
+  assert.ok((await text("/", "")).includes(book), "book is on the home page");
+  assert.ok(!(await text("/tracking", author)).includes(name), "shelves are private");
+
+  // Reviews
+  const opinion = `Opinion ${run}`;
+  await submit(book, 'name="body"', reader, { body: opinion });
+  assert.ok((await text("/feed", "")).includes(opinion), "review is in the feed");
+  assert.ok((await text("/comments")).includes(opinion), "review is in my reviews");
+  assert.ok(!(await text("/comments", author)).includes(opinion), "my reviews are mine");
+  await submit(book, 'name="body"', reader, { body: `${opinion} edited` });
+  assert.ok((await text("/feed", "")).includes(`${opinion} edited`), "review is edited");
+  assert.ok(!(await text(book, author)).includes(">Delete<"), "not the author's review");
+
+  // Likes switch on and off
+  const reviewLiked = async () =>
+    /aria-pressed="true"[^>]*>Like/.test((await text("/comments")));
+  await submit("/comments", ">Like", reader);
+  assert.ok(await reviewLiked(), "like is on");
+  await submit("/comments", ">Like", reader);
+  assert.ok(!(await reviewLiked()), "like is off");
+
+  // Removing
+  await submit("/comments", ">Delete<", reader);
+  assert.ok(!(await text("/feed", "")).includes(opinion), "review is deleted");
+  await submit(book, 'value="remove"', reader, { state: "remove" });
+  assert.ok(!(await text("/tracking")).includes(name), "book is removed");
+
+  // A reader can become an author
+  await submit("/profile", "Become an author", reader);
+  assert.equal((await get("/publish", reader)).status, 200);
+}
+
 let failed = false;
 try {
   for (let i = 0; ; i++) {
     try {
-      await get("/sign-in");
+      await get("/auth/login");
       break;
     } catch (error) {
       if (i === 40) throw error;
@@ -73,7 +223,7 @@ try {
 
   const redirect = await get("/dashboard");
   assert.equal(redirect.status, 307, "dashboard redirects when signed out");
-  assert.equal(redirect.headers.get("location"), "/sign-in");
+  assert.equal(redirect.headers.get("location"), "/auth/login");
 
   const signUp = await post("/sign-up/email", { name: "Verify", email, password });
   assert.equal(signUp.status, 200, "sign up");
@@ -82,7 +232,7 @@ try {
 
   const dashboard = await get("/dashboard", cookie);
   assert.equal(dashboard.status, 200, "dashboard opens when signed in");
-  assert.ok((await dashboard.text()).includes(email));
+  assert.ok((await dashboard.text()).includes("Continue reading"), "dashboard content");
 
   const foreign = await post("/sign-out", {}, cookie, "https://evil.example");
   assert.equal(foreign.status, 403, "requests from another origin are refused");
@@ -97,13 +247,17 @@ try {
   assert.equal(signIn.status, 200, "sign in");
   cookie = cookieOf(signIn);
   assert.equal((await get("/dashboard", cookie)).status, 200, "dashboard again");
+
+  await verifyBooks(cookie);
   console.log("app:verify passed");
 } catch (error) {
   failed = true;
   console.error(error);
 } finally {
   const db = postgres<Contract>({ contractJson, url });
-  await db.orm.public.User.where({ email }).deleteAndCount();
+  await db.orm.public.User.where((u) =>
+    u.email.in([email, authorEmail]),
+  ).deleteAndCount();
 }
 // The booted server has no close(); exiting stops it.
 process.exit(failed ? 1 : 0);

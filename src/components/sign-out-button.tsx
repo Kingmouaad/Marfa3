@@ -9,9 +9,10 @@ export function SignOutButton() {
   return (
     <button
       type="button"
+      className="link"
       onClick={async () => {
         await signOut();
-        router.push("/sign-in");
+        router.push("/");
         router.refresh();
       }}
     >

@@ -41,7 +41,7 @@ type Query = {
   deleteAndCount: () => Promise<number>;
 };
 
-const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
+export const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
 
 function call(field: FieldFns | undefined, method: string, value?: unknown) {
   const fn = field?.[method];
