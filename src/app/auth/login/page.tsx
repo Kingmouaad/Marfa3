@@ -37,13 +37,13 @@ export default function SignInPage() {
     }
 
     router.push("/dashboard");
+    router.refresh();
   }
 
   return (
-    <main className="auth-shell">
-      <form className="auth-card" onSubmit={handleSubmit}>
+    <form className="card stack" onSubmit={handleSubmit}>
         <h1>Sign in</h1>
-        <p className="muted">Welcome back.</p>
+        <p className="muted">Pick up where you stopped reading.</p>
 
         <label>
           Email
@@ -59,16 +59,15 @@ export default function SignInPage() {
           />
         </label>
 
-        {error ? <p className="error">{error}</p> : null}
+        {error ? <p className="error" role="alert">{error}</p> : null}
 
         <button type="submit" disabled={pending}>
           {pending ? "Signing in…" : "Sign in"}
         </button>
 
         <p className="muted">
-          No account? <Link href="/sign-up">Sign up</Link>
+          No account? <Link href="/auth/register">Sign up</Link>
         </p>
       </form>
-    </main>
   );
 }

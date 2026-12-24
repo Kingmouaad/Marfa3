@@ -27,5 +27,11 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  user: {
+    additionalFields: {
+      // Anyone may declare themselves an author, at sign-up or from /profile.
+      isAuthor: { type: "boolean", required: false, defaultValue: false },
+    },
+  },
   plugins: [nextCookies()],
 });

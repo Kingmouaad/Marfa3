@@ -1,6 +1,8 @@
-# mrfa3
+# Marfa3
 
-Next.js 16 app with email/password auth (Better Auth) stored in PostgreSQL through Prisma 8, deployable with Prisma Composer.
+Keep shelves of the books you read, read or download them, and share reviews. Authors can publish their own.
+
+Built with Next.js 16, Better Auth, Prisma 8 and PostgreSQL, deployable with Prisma Composer.
 
 How it works and why: [docs/architecture.md](docs/architecture.md).
 
@@ -26,10 +28,16 @@ On macOS and Linux, `npm run dev:composer` instead builds the app and runs it wi
 ## Layout
 
 ```
-src/app/                 pages and the /api/auth route
-  (auth)/                sign-in and sign-up (the folder name is not in the URL)
-  dashboard/             signed-in page
+src/app/
+  (main)/                pages with the navbar (the folder name is not in the URL)
+  auth/                  login and register
+  api/                   auth, book upload, book files and covers
+  actions.ts             shelf, review and like changes
+src/components/          pieces shared between pages
+src/lib/books.ts         every book, shelf and review query
+src/lib/book-files.ts    which uploads are accepted
 src/lib/auth/
+  guards.ts              requireUser and requireAuthor
   server.ts              Better Auth instance (server only)
   client.ts              browser client
   schema.ts              form validation
@@ -59,7 +67,7 @@ npx tsc --noEmit
 npm run lint
 npm run build
 npm run auth:verify       # needs DATABASE_URL and db:init; removes the rows it creates
-npm run app:verify        # same, and boots the last build to walk the login flow
+npm run app:verify        # same, and boots the last build to walk every flow
 ```
 
 ## Deploy

@@ -10,6 +10,12 @@ model User {
   updatedAt     temporal.updatedAtString()
   sessions      Session[]
   accounts      Account[]
+  isAuthor      Boolean            @default(false)
+  shelf         ShelfEntry[]
+  published     Book[]
+  reviews       Review[]
+  bookLikes     BookLike[]
+  reviewLikes   ReviewLike[]
 
   @@map("user")
 }
@@ -59,4 +65,125 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+enum ShelfState {
+  @@type("pg/text@1")
+  want    = "want"
+  reading = "reading"
+  half    = "half"
+}
+
+enum Category {
+  @@type("pg/text@1")
+  fiction    = "fiction"
+  history    = "history"
+  science    = "science"
+  technology = "technology"
+  philosophy = "philosophy"
+  religion   = "religion"
+  biography  = "biography"
+  children   = "children"
+  other      = "other"
+}
+
+enum BookFormat {
+  @@type("pg/text@1")
+  pdf  = "pdf"
+  epub = "epub"
+  txt  = "txt"
+}
+
+model Book {
+  id          String            @id @default(uuid())
+  name        String
+  writer      String
+  description String
+  category    Category
+  publisherId String
+  publisher   User              @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  createdAt   TimestamptzString @default(now())
+  cover       BookCover[]
+  files       BookFile[]
+  shelves     ShelfEntry[]
+  reviews     Review[]
+  likes       BookLike[]
+
+  @@index([publisherId])
+  @@index([category])
+  @@map("book")
+}
+
+// Bytes live apart from Book so that listing books never loads them.
+model BookCover {
+  bookId      String @id
+  book        Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  contentType String
+  data        Bytes
+
+  @@map("book_cover")
+}
+
+// One row per downloadable version of a book.
+model BookFile {
+  id     String     @id @default(uuid())
+  bookId String
+  book   Book       @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  format BookFormat
+  size   Int
+  data   Bytes
+
+  @@unique([bookId, format])
+  @@map("book_file")
+}
+
+model ShelfEntry {
+  userId  String
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookId  String
+  book    Book              @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  state   ShelfState
+  addedAt TimestamptzString @default(now())
+
+  @@id([userId, bookId])
+  @@index([bookId])
+  @@map("shelf_entry")
+}
+
+model Review {
+  id        String            @id @default(uuid())
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookId    String
+  book      Book              @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt TimestamptzString @default(now())
+  likes     ReviewLike[]
+
+  @@unique([userId, bookId])
+  @@index([bookId])
+  @@index([createdAt])
+  @@map("review")
+}
+
+model BookLike {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookId String
+  book   Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookId])
+  @@index([bookId])
+  @@map("book_like")
+}
+
+model ReviewLike {
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewId String
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@id([userId, reviewId])
+  @@index([reviewId])
+  @@map("review_like")
 }
