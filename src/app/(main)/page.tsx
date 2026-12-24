@@ -8,7 +8,7 @@ import { categoryCounts, findBooks, getReviews, getShelf } from "@/lib/books";
 export default async function HomePage() {
   const user = await getUser();
   const viewerId = user?.id;
-  const [trending, popular, newest, reviews, counts, shelf, picks, byCategory] = await Promise.all([
+  const [trending, popular, newest, reviews, counts, shelf, picks] = await Promise.all([
     findBooks({ viewerId, sort: "popular", shelvedInDays: 7, limit: 12 }),
     findBooks({ viewerId, sort: "rating", minStars: 1, limit: 12 }),
     findBooks({ viewerId, limit: 18 }),
@@ -16,8 +16,6 @@ export default async function HomePage() {
     categoryCounts(),
     user ? getShelf(user.id) : [],
     findBooks({ viewerId, shelf: "new", sort: "popular", limit: 5 }),
-    // ponytail: picks category covers from the 200 most shelved; query per category if some go missing
-    findBooks({ sort: "popular", limit: 200 }),
   ]);
 
   return (
@@ -75,7 +73,7 @@ export default async function HomePage() {
 
       <section>
         <h2>Browse by category</h2>
-        <CategoryCards counts={counts} books={byCategory} />
+        <CategoryCards counts={counts} />
       </section>
 
       {popular.length ? (

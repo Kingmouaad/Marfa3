@@ -15,11 +15,14 @@ npm ci
 cp .env.example .env      # then fill in the values
 npm run db:init           # once, on an empty database
 npm run db:seed           # optional: 20 classic books to start with
+npm run db:import-classics   # optional: scanned PDFs and old covers for the seeded books, about 250 MB
 npm run db:import-ameri   # optional: Dr. Sami Ameri's books, about 140 MB
 npm run dev
 ```
 
 The seed downloads its books from Project Gutenberg. On a local database it also adds demo readers, shelves and reviews: sign in as `reader@example.com` or `author@example.com` with the password `marfa3-demo`. On any other database it adds only the books, published by a "Marfa3 Library" user that nobody can sign in as; deleting that user removes them.
+
+`db:import-classics` takes its scans from the [Internet Archive](https://archive.org). Together the two imports need about 420 MB of database.
 
 `db:import-ameri` copies the catalogue of <https://almobadarah.com/publications>, with the PDF where the site offers one. The site reserves all rights, so ask for permission before making a public copy.
 
