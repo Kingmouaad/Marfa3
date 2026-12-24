@@ -14,9 +14,9 @@ export async function requireUser() {
   return (await getUser()) ?? redirect("/auth/login");
 }
 
-/** Readers are sent to their profile, where they can become authors. */
+/** Readers are sent to their dashboard. */
 export async function requireAuthor() {
   const user = await requireUser();
-  if (!user.isAuthor) redirect("/profile");
+  if (!user.isAuthor) redirect("/dashboard");
   return user;
 }

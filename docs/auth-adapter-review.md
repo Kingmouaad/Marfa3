@@ -75,5 +75,5 @@ DATABASE_URL=postgresql://... npm run auth:verify
 
 1. **Upgrade Next.js.** `next@16.1.6` has a **critical** advisory (HTTP request smuggling in rewrites), plus high-severity advisories through `postcss` and `sharp`. All of them are fixed in `next@16.3.8`, which is not a major version change.
 2. **`.env.example`** contains the real Neon database host name (no password). Consider replacing it with a placeholder.
-3. **Unused template files:** nothing imports `src/prisma/users.ts` (`listUsers`) or `src/prisma/seed.ts`.
+3. **Unused template files:** nothing imported `src/prisma/users.ts` (`listUsers`) or `src/prisma/seed.ts`. Both were removed on 2026-12-24.
 4. The audit also flags `@prisma/composer` / `alchemy` dependencies. npm's suggested fix is a downgrade to `0.6.0`, which isn't a real fix, so these are best left until upstream releases one.

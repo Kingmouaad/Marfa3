@@ -60,9 +60,3 @@ export async function toggleReviewLike(reviewId: string) {
   }
   refresh();
 }
-
-export async function becomeAuthor() {
-  const { id } = await requireUser();
-  await db.orm.public.User.where({ id }).update({ isAuthor: true });
-  refresh();
-}

@@ -5,7 +5,7 @@
 Marfa3 lets people organise the books they read, read or download them, and share reviews. There are two actors:
 
 - **Readers** search for books, put them on a shelf (want to read, reading, half read), read them in the app, download them, like them and review them.
-- **Authors** can do all of that and also publish books. Anyone can become one, at sign-up or from their profile.
+- **Authors** can do all of that and also publish books. Each person chooses reader or author when they register, and the choice is final.
 
 | Part | Choice |
 |---|---|
@@ -29,7 +29,7 @@ One Next.js process serves both the pages and the auth API. There is no separate
 | `/dashboard` | Shelf counts, current books, published books | signed in |
 | `/tracking` | Your shelves | signed in |
 | `/comments` | Reviews you wrote | signed in |
-| `/profile` | Your details, becoming an author | signed in |
+| `/profile` | Your details | signed in |
 | `/publish` | Upload a book | authors |
 | `/auth/login`, `/auth/register` | Sign in, sign up | everyone |
 
@@ -86,7 +86,7 @@ Run `npm run auth:verify` after changing it or upgrading Prisma or Better Auth. 
 
 ### 3. Access is checked in each page, not in middleware
 
-`lib/auth/guards.ts` has two redirect helpers. `requireUser()` sends visitors to `/auth/login`, and `requireAuthor()` sends readers to `/profile`. Pages and actions call them first, so the check sits beside the data it protects and always consults the database. **Every new private page, route handler and server action needs its own check.** Nothing protects them automatically.
+`lib/auth/guards.ts` has two redirect helpers. `requireUser()` sends visitors to `/auth/login`, and `requireAuthor()` sends readers to `/dashboard`. Pages and actions call them first, so the check sits beside the data it protects and always consults the database. **Every new private page, route handler and server action needs its own check.** Nothing protects them automatically.
 
 ### 4. Input is validated twice
 

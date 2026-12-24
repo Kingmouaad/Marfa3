@@ -14,13 +14,14 @@ Needs Node 22+ and PostgreSQL 15+.
 npm ci
 cp .env.example .env      # then fill in the values
 npm run db:init           # once, on an empty database
+npm run db:seed           # optional sample books and accounts, local databases only
 npm run dev
 ```
 
 No Postgres at hand? Start one with Docker and point both `DATABASE_URL` and `DIRECT_URL` at `postgresql://postgres:postgres@localhost:5432/postgres`:
 
 ```bash
-docker run -d --name marfa3-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16-alpine
+docker run -d --name marfa3-pg -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:5432:5432 -v marfa3-data:/var/lib/postgresql/data postgres:16-alpine
 ```
 
 On macOS and Linux, `npm run dev:composer` instead builds the app and runs it with a local database managed by Composer. Composer's local mode does not support Windows yet.
@@ -47,7 +48,7 @@ src/prisma/
   contract.json, .d.ts   generated from it, committed
   db.ts                  database client
 migrations/              committed schema history, replayed on deploy
-scripts/                 end-to-end checks
+scripts/                 sample data and end-to-end checks
 module.ts, service.ts    what gets deployed (Composer)
 ```
 

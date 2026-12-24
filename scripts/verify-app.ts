@@ -6,6 +6,7 @@
  *   npm run build
  *   DATABASE_URL=postgresql://... npm run app:verify
  */
+import "dotenv/config";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
@@ -121,7 +122,7 @@ async function verifyBooks(reader: string) {
     assert.equal(res.headers.get("location"), "/auth/login");
   }
   const pdf = "%PDF-1.4 verify";
-  assert.equal((await get("/publish", reader)).headers.get("location"), "/profile");
+  assert.equal((await get("/publish", reader)).headers.get("location"), "/dashboard");
   assert.equal((await publish("", [["a.pdf", pdf]])).status, 401);
   assert.equal((await publish(reader, [["a.pdf", pdf]])).status, 403);
 
@@ -204,9 +205,12 @@ async function verifyBooks(reader: string) {
   await submit(book, 'value="remove"', reader, { state: "remove" });
   assert.ok(!(await text("/tracking")).includes(name), "book is removed");
 
-  // A reader can become an author
-  await submit("/profile", "Become an author", reader);
-  assert.equal((await get("/publish", reader)).status, 200);
+  // The choice made at registration is final
+  await post("/update-user", { isAuthor: true }, reader);
+  assert.equal((await get("/publish", reader)).status, 307, "still a reader");
+  const renamed = await post("/update-user", { name: "Renamed" }, reader);
+  assert.equal(renamed.status, 200, "other details can change");
+  assert.ok((await text("/profile")).includes("Renamed"), "name is updated");
 }
 
 let failed = false;
