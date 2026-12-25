@@ -679,26 +679,34 @@ section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   transition: color 0.45s, box-shadow 0.45s;
 }
 
-/* The colour that slides up from the bottom. */
+/* The picture peeks out below, then slides up to fill the card. */
+.categories img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateY(43%);
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+/* Shade that keeps the name readable over it. */
 .categories a::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--fill);
-  transform: translateY(101%);
-  transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.25, 1);
+  background: linear-gradient(rgb(20 16 10 / 0.8), rgb(20 16 10 / 0.55) 38%, transparent 68%);
+  opacity: 0;
+  transition: opacity 0.45s;
 }
 
 .categories strong { display: block; font: 500 1.5rem/1.2 var(--serif); }
-.categories small { font-size: 0.85rem; opacity: 0.75; }
-.categories a > span { position: absolute; left: 1.4rem; top: 8.6rem; display: flex; gap: 0.6rem; }
-.categories .cover { width: 4.3rem; transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.25, 1); }
-.categories .cover:nth-child(2) { transition-delay: 0.05s; }
-.categories .cover:nth-child(3) { transition-delay: 0.1s; }
-.categories a:is(:hover, :focus-visible) { color: var(--on-fill); box-shadow: var(--shadow-high); }
-.categories a:is(:hover, :focus-visible)::before { transform: none; }
-.categories a:is(:hover, :focus-visible) .cover { transform: translateY(-2.8rem); }
+.categories small { font-size: 0.85rem; opacity: 0.8; }
+.categories a:is(:hover, :focus-visible) { color: #fff; box-shadow: var(--shadow-high); }
+.categories a:is(:hover, :focus-visible) img { transform: none; }
+.categories a:is(:hover, :focus-visible)::before { opacity: 1; }
 
 .review-row > li { width: min(20rem, 82vw); }
 
@@ -775,6 +783,8 @@ section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .skeleton span:last-child { width: 55%; }
 
 /* ---------- One book ---------- */
+.detail > .home { grid-column: 1 / -1; justify-self: start; margin-bottom: -1.4rem; }
+
 .detail {
   display: grid;
   grid-template-columns: 16.5rem minmax(0, 1fr);

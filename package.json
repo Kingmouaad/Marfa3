@@ -15,6 +15,7 @@
     "db:init": "prisma db init",
     "db:seed": "tsx scripts/seed.ts",
     "db:import-ameri": "tsx scripts/import-ameri.ts",
+    "db:import-classics": "tsx scripts/import-classics.ts",
     "db:update": "prisma db update",
     "db:verify": "prisma db verify",
     "deploy": "npm run build && npm run composer:deploy",

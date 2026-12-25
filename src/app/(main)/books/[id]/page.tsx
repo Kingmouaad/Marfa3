@@ -49,6 +49,7 @@ export default async function BookPage({ params, searchParams }: Props) {
 
   return (
     <article className="detail">
+      <Link className="button secondary home" href="/">← Home</Link>
       <div className="detail-side">
         <BookCover book={card} />
         {readable ? (

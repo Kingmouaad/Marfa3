@@ -3,7 +3,7 @@ import { BookCover } from "@/components/book-cover";
 import { Stars } from "@/components/stars";
 import { CATEGORIES, SHELF_STATES } from "@/lib/book-schema";
 import type { BookCardData } from "@/lib/books";
-import { coverColors, hash } from "@/lib/looks";
+import { hash } from "@/lib/looks";
 
 const MARKS = { want: "+", reading: "◐", half: "½", read: "✓" };
 
@@ -86,31 +86,20 @@ export function Quay({ books }: { books: BookCardData[] }) {
   );
 }
 
-/** One box per category that has books. Its colour and covers slide up on hover. */
-export function CategoryCards({ counts, books }: { counts: Record<string, number>; books: BookCardData[] }) {
+/** One box per category that has books. Its picture slides up on hover. */
+export function CategoryCards({ counts }: { counts: Record<string, number> }) {
   return (
     <ul className="categories">
-      {Object.entries(CATEGORIES).filter(([value]) => counts[value]).map(([value, label]) => {
-        const { background, color } = coverColors(label);
-        const shown = books
-          .filter((b) => b.category === value)
-          .sort((a, b) => Number(b.cover) - Number(a.cover))
-          .slice(0, 3);
-        return (
-          <li key={value}>
-            <Link
-              href={`/search?category=${value}`}
-              style={{ "--fill": background, "--on-fill": color } as React.CSSProperties}
-            >
-              <strong>{label}</strong>
-              <small>{counts[value]} {counts[value] === 1 ? "book" : "books"}</small>
-              <span aria-hidden="true">
-                {shown.map((book) => <BookCover key={book.id} book={book} />)}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
+      {Object.entries(CATEGORIES).filter(([value]) => counts[value]).map(([value, label]) => (
+        <li key={value}>
+          <Link href={`/search?category=${value}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- small local files */}
+            <img src={`/categories/${value}.jpg`} alt="" loading="lazy" />
+            <strong>{label}</strong>
+            <small>{counts[value]} {counts[value] === 1 ? "book" : "books"}</small>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }
