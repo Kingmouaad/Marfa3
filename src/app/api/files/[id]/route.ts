@@ -20,7 +20,8 @@ export async function GET(
   const name = encodeURIComponent(
     `${file.book?.name ?? "book"}.${file.format}`,
   ).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
-  return new Response(new Uint8Array(file.data), {
+  // A stream, because Vercel refuses other answers over 4.5 MB.
+  return new Response(new Blob([new Uint8Array(file.data)]).stream(), {
     headers: {
       "Content-Type": CONTENT_TYPES[file.format],
       "Content-Disposition": `${inline ? "inline" : "attachment"}; filename*=UTF-8''${name}`,

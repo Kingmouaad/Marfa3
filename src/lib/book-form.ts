@@ -9,6 +9,10 @@ import {
 import { bookSchema } from "@/lib/book-schema";
 import type { db } from "@/prisma/db";
 
+/** Nobody checks uploads, so a public site can close publishing with PUBLISHING=off. */
+export const publishingClosed = process.env.PUBLISHING === "off";
+export const CLOSED = "Publishing is closed on this public demo, because nobody checks the files people upload.";
+
 export const fail = (error: string, status = 400) =>
   Response.json({ error }, { status });
 
@@ -19,6 +23,7 @@ export async function readBookForm(request: Request) {
   const user = await getUser();
   if (!user) return fail("Sign in first", 401);
   if (!user.isAuthor) return fail("Only authors can publish books", 403);
+  if (publishingClosed) return fail(CLOSED, 403);
 
   // Checked before the body is read, since reading buffers it in memory.
   const length = Number(request.headers.get("content-length"));
