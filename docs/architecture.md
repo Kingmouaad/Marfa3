@@ -12,7 +12,7 @@ Marfa3 lets people organise the books they read, read or download them, and shar
 | Pages and server | Next.js 16 (App Router), React 19 |
 | Authentication | Better Auth, email and password |
 | Database | PostgreSQL, through Prisma 8 |
-| Deployment | Prisma Composer to Prisma Compute |
+| Deployment | The public site runs on Vercel with a Neon database. Prisma Composer to Prisma Compute also works |
 
 One Next.js process serves both the pages and the auth API. There is no separate backend.
 
@@ -146,7 +146,8 @@ Most uploads have no cover, and grey placeholders made the site look unfinished.
 
 ## Known limits
 
-- Nobody moderates uploads or reviews.
+- Nobody moderates uploads or reviews. Set `PUBLISHING=off` to close uploads on a public site.
+- Vercel refuses requests over 4.5 MB, so large uploads need another host or object storage. Downloads are streamed, which has no such limit.
 - Browsers keep a cover for a day, so readers can see the old one that long after an author replaces it.
 - The feed shows the newest 50 reviews, without paging. Search shows 20 books a page.
 - The PDF reader downloads the whole file before showing the first page, and has no search inside the book.

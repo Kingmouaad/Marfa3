@@ -4,6 +4,8 @@ Keep shelves of the books you read, read or download them, and share reviews. Au
 
 Built with Next.js 16, Better Auth, Prisma 8 and PostgreSQL, deployable with Prisma Composer.
 
+Live at <https://marfa3.benmaltimouaad.com>, with twenty public domain books. Publishing is closed there (`PUBLISHING=off`), because nobody checks uploads.
+
 How it works and why: [docs/architecture.md](docs/architecture.md).
 
 ## Run locally
